@@ -1,3 +1,0 @@
-import {getPool} from './db';
-export async function saveContact(input:{name:string;email:string;subject?:string;message:string}){const db=getPool();if(!db)throw new Error('Database is not configured');await db.execute('INSERT INTO contact_messages (name,email,subject,message,created_at) VALUES (?,?,?,?,NOW())',[input.name,input.email,input.subject||'Website contact',input.message]);}
-export async function saveJoin(input:{name:string;email:string;phone?:string;bio?:string}){const db=getPool();if(!db)throw new Error('Database is not configured');await db.execute('INSERT INTO join_applications (name,email,phone,bio,status,created_at) VALUES (?,?,?,?,?,NOW())',[input.name,input.email,input.phone||'',input.bio||'','pending']);}

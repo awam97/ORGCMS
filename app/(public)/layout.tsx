@@ -1,2 +1,8 @@
-import Link from 'next/link';import {readSettings} from '@/lib/settings';import {cookies} from 'next/headers';import VisitTracker from '@/components/VisitTracker';
-export default async function PublicLayout({children}:{children:React.ReactNode}){const settings=await readSettings();const name=settings.website_title||'ORGCMS';const cookie=(await cookies()).get('orgcms_locale')?.value;const english=(cookie?cookie:settings.default_locale)==='en';const labels=english?{about:'About Us',projects:'Projects',news:'News',events:'Events',contact:'Contact',join:'Join Us',rights:'All rights reserved'}:{about:'عن المنظمة',projects:'المشاريع',news:'الأخبار',events:'الفعاليات',contact:'اتصل بنا',join:'انضم إلينا',rights:'جميع الحقوق محفوظة'};return <><VisitTracker/><header className="site-header"><Link href="/" className="brand"><img src="/assets/images/logo.png" alt={name} style={{height:48,width:'auto'}}/></Link><nav><Link href="/about">{labels.about}</Link><Link href="/projects">{labels.projects}</Link><Link href="/news">{labels.news}</Link><Link href="/events">{labels.events}</Link><Link href="/contact">{labels.contact}</Link><Link href="/join" className="button">{labels.join}</Link><Link href={english?'/api/lang/ar':'/api/lang/en'}>{english?'العربية':'English'}</Link></nav></header><main className="site-main">{children}</main><footer>© 2026 {name} — {labels.rights}</footer></>}
+import type { ReactNode } from 'react';
+import { getLocale } from '@/lib/i18n';
+
+/** Each page supplies its own head and body through <Frontend>. */
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+  return <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>{children}</html>;
+}

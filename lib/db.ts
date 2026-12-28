@@ -11,6 +11,7 @@ export function getPool() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     connectionLimit: 5,
+    dateStrings: true,
   });
   return pool;
 }
