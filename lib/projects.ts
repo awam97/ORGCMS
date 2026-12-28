@@ -1,11 +1,13 @@
 import { getPool } from './db';
+import {cookies} from 'next/headers';
+async function resolvedLocale(locale?:string){return locale??((await cookies()).get('orgcms_locale')?.value==='en'?'en':'ar');}
 
 export type Project = { id:number; slug:string; image:string|null; status:string; allow_enrollment:number; category:string|null; location:string|null; start_date:string|null; title:string; description:string|null };
 
-export async function listProjects(locale='ar'): Promise<Project[]> {
+export async function listProjects(locale?:string): Promise<Project[]> {
   const db = getPool();
   if (!db) return [];
-  const [rows] = await db.query(`SELECT p.id,p.slug,p.image,p.status,p.allow_enrollment,p.category,p.location,p.start_date,COALESCE(t.title,p.slug) title,t.description FROM projects p LEFT JOIN project_translations t ON t.project_id=p.id AND t.locale=? ORDER BY p.created_at DESC`,[locale]);
+  const [rows] = await db.query(`SELECT p.id,p.slug,p.image,p.status,p.allow_enrollment,p.category,p.location,p.start_date,COALESCE(t.title,p.slug) title,t.description FROM projects p LEFT JOIN project_translations t ON t.project_id=p.id AND t.locale=? ORDER BY p.created_at DESC`,[await resolvedLocale(locale)]);
   return rows as Project[];
 }
 
@@ -21,4 +23,4 @@ export async function createProject(input: {title:string;description?:string;sta
     return result.insertId;
   } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
 }
-export async function getProject(id:string,locale='ar'){const db=getPool();if(!db)return null;const [rows]=await db.query(`SELECT p.id,p.slug,p.image,p.status,p.allow_enrollment,p.category,p.location,p.start_date,COALESCE(t.title,p.slug) title,t.description FROM projects p LEFT JOIN project_translations t ON t.project_id=p.id AND t.locale=? WHERE p.id=? LIMIT 1`,[locale,id]);return (rows as Project[])[0]??null;}
+export async function getProject(id:string,locale?:string){const db=getPool();if(!db)return null;const [rows]=await db.query(`SELECT p.id,p.slug,p.image,p.status,p.allow_enrollment,p.category,p.location,p.start_date,COALESCE(t.title,p.slug) title,t.description FROM projects p LEFT JOIN project_translations t ON t.project_id=p.id AND t.locale=? WHERE p.id=? LIMIT 1`,[await resolvedLocale(locale),id]);return (rows as Project[])[0]??null;}
