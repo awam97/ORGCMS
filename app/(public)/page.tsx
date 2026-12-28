@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
 import { listNews, listProjects, listSliders } from '@/lib/public-data';
-import { getSite } from '@/lib/site';
+import { getSite, withName } from '@/lib/site';
 import { Lines, numberFormat, shortDate, stripTags, upload, wordLimiter } from '@/lib/text';
 
 export default async function HomePage() {
@@ -58,7 +58,7 @@ export default async function HomePage() {
                     <img src={upload('sliders', slider.image)} className="d-block w-100 skeleton-img hero-img" alt="..." style={{ objectPosition: (slider.image_focus_x ?? 50) + '% ' + (slider.image_focus_y ?? 50) + '%' }} data-fallback="https://images.unsplash.com/photo-1526976663186-5915d42fd22a?q=80&w=1200&auto=format&fit=crop" />
                     <div className="hero-overlay"></div>
                     <div className="position-absolute top-50 start-50 translate-middle text-center text-white w-100 hero-content px-3">
-                      <h1 className="display-3 fw-bold mb-3">{slider.title ?? t('welcome')}</h1>
+                      <h1 className="display-3 fw-bold mb-3">{slider.title ?? withName(t('welcome'), site, locale)}</h1>
                       {slider.subtitle ? (<>
                         <p className="lead mb-4 mx-auto" style={{ maxWidth: "780px" }}>{slider.subtitle}</p>
                       </>) : null}

@@ -3,9 +3,9 @@ import { headers } from 'next/headers';
 import { displayName, requireAdmin } from '@/lib/admin/auth';
 import { readFlash } from '@/lib/flash';
 import { PATH_HEADER } from '@/lib/request';
-import { getSite } from '@/lib/site';
+import { DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, getSite, primaryColor, siteName } from '@/lib/site';
 import { IMAGE_FALLBACK, avatar, hexToRgb, url } from '@/lib/text';
-import { Notifications, t } from './parts';
+import { Notifications, panelTitle, t } from './parts';
 
 const MENU = [
   { href: 'admin', icon: 'bi-speedometer2', label: 'dashboard' },
@@ -38,18 +38,18 @@ export default async function Panel({ title, children, scripts }: Props) {
   const admin = await requireAdmin();
   const [site, flash, requestHeaders] = await Promise.all([getSite(), readFlash(), headers()]);
   const path = requestHeaders.get(PATH_HEADER) ?? '';
-  const primary = site.value('primary_color', '#e81a38');
-  const secondary = site.value('secondary_color', '#333333');
-  const adminWhiteLogoUrl = url(site.value('white_logo_path', 'assets/images/logo-white.png').trim());
+  const primary = primaryColor(site);
+  const secondary = site.value('secondary_color', DEFAULT_SECONDARY_COLOR);
+  const adminWhiteLogoUrl = url(site.value('white_logo_path', DEFAULT_WHITE_LOGO).trim());
   const faviconUrl = url(site.value('favicon_path', 'favicon.ico').trim());
   const adminName = displayName(admin);
-  const adminAvatar = avatar(admin.avatar_path, adminName);
+  const adminAvatar = avatar(admin.avatar_path, adminName, primary);
   const colors = { '--admin-primary': primary, '--admin-secondary': secondary, '--admin-primary-rgb': hexToRgb(primary), '--admin-secondary-rgb': hexToRgb(secondary) };
 
   return (
     <>
       <head>
-        <title>{`${title} - ${t('admin_panel')}`}</title>
+        <title>{panelTitle(title, site)}</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -65,7 +65,7 @@ export default async function Panel({ title, children, scripts }: Props) {
           <div id="sidebar-overlay"></div>
           <div id="sidebar-wrapper">
             <div className="sidebar-heading">
-              <img src={adminWhiteLogoUrl} alt={site.value('website_title', 'Organization Website')} data-fallback={url('assets/images/logo-white.png')} />
+              <img src={adminWhiteLogoUrl} alt={siteName(site)} data-fallback={url(DEFAULT_WHITE_LOGO)} />
             </div>
             <div className="list-group list-group-flush mt-3">
               {MENU.map(({ href, icon, label }) => (

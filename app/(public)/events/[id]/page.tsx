@@ -124,8 +124,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(232, 26, 56, 0.1);
-    color: var(--primary-color, #e81a38);
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary-color);
 }
 .success-check {
     width: 92px;

@@ -8,6 +8,7 @@ import type { Audit } from './audit';
 import { pendingSetup, tokenSubject } from './auth';
 import { find, first, insert, nextSortOrder, remove, removeTranslated, rows, save, saveTranslated, update, type Row, type Values } from './db';
 import { previousPage, type Form } from './form';
+import { MAIL_PASSWORD, readMailForm, sendMail } from './mail';
 import { deleteFile, storeFile, storedName } from './media';
 import { hashPassword } from './passwords';
 import { CONTENT, type ContentTable } from './queries';
@@ -465,6 +466,11 @@ const saveSettings: Action = {
       }
     }
     if (!valid) return redirectWithFlash('/admin/settings', { error: t('invalid_input'), old: typed });
+    if (names.has('settings[mail][mail_host]')) {
+      const mail = await readMailForm(form, site);
+      if (mail.error) return redirectWithFlash('/admin/settings', { error: mail.error, old: typed });
+      if (mail.password !== undefined) changes.push({ group: 'mail', key: MAIL_PASSWORD, value: mail.password });
+    }
 
     const now = sqlNow();
     await rows(
@@ -474,6 +480,16 @@ const saveSettings: Action = {
     );
     await audit('settings_save', 'settings', null, { groups: [...new Set(changes.map(({ group }) => group))] });
     return saved(context, '/admin/settings', 'settings_updated');
+  },
+};
+
+/** Sends a message to the signed-in administrator with the saved mail settings. */
+const testMail: Action = {
+  takesId: false,
+  async run({ admin, audit }) {
+    const problem = await sendMail(await getSite(), admin.email, t('mail_test_subject'), t('mail_test_body'));
+    await audit('settings_mail_test', 'settings', null, { result: problem ?? 'sent' });
+    return redirectWithFlash('/admin/settings', problem ? { error: t(problem) } : { success: `${t('mail_test_sent')} ${admin.email}` });
   },
 };
 
@@ -529,6 +545,7 @@ export const actions: Record<string, Action> = {
   'media/upload': uploadMedia,
   'media/delete': deleteMedia,
   'settings/save': saveSettings,
+  'settings/test-mail': testMail,
   profile: saveProfile,
   'security/generate': generateTwoFactor,
   'security/enable': enableTwoFactor,
