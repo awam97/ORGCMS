@@ -11,7 +11,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const event = await translated('events', Number(id));
   if (!event) return redirectNotFound('events', 'event_not_found');
-  const registrations = await rows('SELECT * FROM event_registrations WHERE event_id = ? ORDER BY created_at DESC', [event.id]);
+  const registrations = await rows('SELECT * FROM event_registrations WHERE event_id = ? ORDER BY created_at DESC, id', [event.id]);
   const flash = await readFlash();
   return (
     <Panel title={t('event_registrations')}>

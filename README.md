@@ -13,7 +13,7 @@ Rebuild the original CMS completely in Next.js, including the public website and
 - RTL support and organization branding from Settings
 - Admin authentication, profile, password reset, and security
 - Dashboard, settings, sliders, projects, registrations, news, events, team, sponsors, cities, media, messages, newsletter, and visit reports
-- MySQL-backed data access compatible with the existing CMS schema
+- PostgreSQL (Neon) data access with the tables of the original CMS
 - Validation, flash/toast notifications, file uploads, and audit/security behavior
 
 ## Current status
@@ -29,7 +29,7 @@ Where the control panel differs from the original on purpose:
 - The whole text is translated to English, not only its first sentence.
 - The Installer and the unlinked newsletter list are not included.
 
-The website reads the same MySQL tables as the CodeIgniter project. The original project's pictures are in `public/uploads`; pictures uploaded on the original site later have to be copied there.
+The website uses the same tables as the CodeIgniter project, in PostgreSQL instead of MySQL (`database/`). The original project's pictures are in `public/uploads`; pictures uploaded on the original site later have to be copied there.
 
 ## Development
 
@@ -40,14 +40,16 @@ npm run dev
 
 ## Database
 
-Copy `.env.example` to `.env.local` and point the MySQL variables at the existing CodeIgniter database. The Next.js project uses the same schema and shows an empty state when the database is not configured.
+Copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate`. It runs the files in `database/` that this database has not had yet, in order, and notes them in the `schema_migrations` table. Put every later change to the tables in a new numbered file, and run the command on each database. The website shows an empty state when the database is not configured.
 
 `.env.example` explains every variable. On Vercel, set them in the Production environment:
 
-- `DB_*` and `SESSION_SECRET` are required. Without a `SESSION_SECRET` of at least 32 characters nobody can sign in.
+- `DATABASE_URL` and `SESSION_SECRET` are required. Without a `SESSION_SECRET` of at least 32 characters nobody can sign in.
 - `BLOB_READ_WRITE_TOKEN` (a Vercel Blob store) is required to upload files. Vercel accepts requests up to about 4.5 MB, so larger files need another host.
 - `SITE_URL`, `SMTP_*` and `MAIL_FROM` are needed for password reset messages.
 
 Failed sign-ins are counted in the memory of each server instance: five within 15 minutes lock that username and address.
+
+The server functions run in Frankfurt (`vercel.json`), next to the Neon database. If the database moves to another region, change it there too.
 
 After changing production variables, redeploy the `master` branch.

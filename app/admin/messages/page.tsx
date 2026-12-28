@@ -7,8 +7,8 @@ import { PageAlert, day, t } from '@/components/admin/parts';
 
 export default async function Page() {
   const [messages, applications] = await Promise.all([
-    rows('SELECT * FROM contact_messages ORDER BY created_at DESC'),
-    rows('SELECT * FROM join_applications ORDER BY created_at DESC'),
+    rows('SELECT * FROM contact_messages ORDER BY created_at DESC, id'),
+    rows('SELECT * FROM join_applications ORDER BY created_at DESC, id'),
   ]);
   const flash = await readFlash();
   return (

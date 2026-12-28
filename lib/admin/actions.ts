@@ -6,7 +6,7 @@ import { getSite } from '../site';
 import { richText, stripTags } from '../text';
 import type { Audit } from './audit';
 import { pendingSetup, tokenSubject } from './auth';
-import { find, first, insert, nextSortOrder, pool, remove, removeTranslated, rows, save, saveTranslated, update, type Row, type Values } from './db';
+import { find, first, insert, nextSortOrder, remove, removeTranslated, rows, save, saveTranslated, update, type Row, type Values } from './db';
 import { previousPage, type Form } from './form';
 import { deleteFile, storeFile, storedName } from './media';
 import { hashPassword } from './passwords';
@@ -116,7 +116,7 @@ function deleteContent(table: ContentTable, subject: string, message: string): A
     takesId: true,
     async run({ id, audit }) {
       await audit(`${subject}_delete`, subject, id);
-      if (table === 'projects') await pool().query('DELETE FROM project_sponsors WHERE project_id = ?', [id]);
+      if (table === 'projects') await rows('DELETE FROM project_sponsors WHERE project_id = ?', [id]);
       await removeTranslated(table, translations, key, id);
       return redirectWithFlash(`/admin/${table}`, { success: t(message) });
     },
@@ -174,9 +174,9 @@ const projects = saveContent({
           .filter((value) => Number.isSafeInteger(value) && value > 0),
       ),
     ];
-    const sponsors = chosen.length ? (await rows('SELECT id FROM sponsors WHERE id IN (?)', [chosen])).map((row) => Number(row.id)) : [];
-    await pool().query('DELETE FROM project_sponsors WHERE project_id = ?', [id]);
-    if (sponsors.length) await pool().query('INSERT INTO project_sponsors (project_id, sponsor_id, created_at) VALUES ?', [sponsors.map((sponsor) => [id, sponsor, sqlNow()])]);
+    const sponsors = chosen.length ? (await rows('SELECT id FROM sponsors WHERE id = ANY(?)', [chosen])).map((row) => Number(row.id)) : [];
+    await rows('DELETE FROM project_sponsors WHERE project_id = ?', [id]);
+    if (sponsors.length) await rows('INSERT INTO project_sponsors (project_id, sponsor_id, created_at) SELECT ?, unnest(?::bigint[]), ?', [id, sponsors, sqlNow()]);
     return { sponsor_ids: sponsors };
   },
 });
@@ -466,9 +466,10 @@ const saveSettings: Action = {
     if (!valid) return redirectWithFlash('/admin/settings', { error: t('invalid_input'), old: typed });
 
     const now = sqlNow();
-    await pool().query(
-      'INSERT INTO settings (`key`, `value`, `group`, created_at, updated_at) VALUES ? ON DUPLICATE KEY UPDATE `value` = VALUES(`value`), `group` = VALUES(`group`), updated_at = VALUES(updated_at)',
-      [changes.map(({ group, key, value }) => [key, value, group, now, now])],
+    await rows(
+      `INSERT INTO settings ("key", "value", "group", created_at, updated_at) VALUES ${changes.map(() => '(?, ?, ?, ?, ?)').join(', ')}
+       ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value", "group" = EXCLUDED."group", updated_at = EXCLUDED.updated_at`,
+      changes.flatMap(({ group, key, value }) => [key, value, group, now, now]),
     );
     await audit('settings_save', 'settings', null, { groups: [...new Set(changes.map(({ group }) => group))] });
     return saved(context, '/admin/settings', 'settings_updated');

@@ -1,13 +1,10 @@
 import { createHash } from 'node:crypto';
-import type { RowDataPacket } from 'mysql2';
-import { getPool } from './db';
-import { parseDate } from './text';
+import { getPool, query } from './db';
 import { sqlNow } from './request';
 
 const BOT = /bot|crawler|spider|slurp|bingpreview|headless|facebookexternalhit|curl|wget|python-requests|uptimerobot|semrush|ahrefs/i;
-const NEW_VISIT_AFTER_MS = 30 * 60 * 1000;
 
-/** Keeps one visitor row and one log row per address, as the visit report expects. */
+/** Keeps one visitor row and one log row per address, as the visit report expects. A return after 30 minutes is a new visit. */
 export async function recordVisit(rawPath: string, ip: string, agent: string): Promise<void> {
   const pool = getPool();
   if (!pool || ip === '' || agent === '' || BOT.test(agent)) return;
@@ -16,33 +13,26 @@ export async function recordVisit(rawPath: string, ip: string, agent: string): P
   const visitorKey = createHash('sha256').update(ip).digest('hex');
   const now = sqlNow();
 
-  const [visits] = await pool.query<RowDataPacket[]>('SELECT id, last_seen_at FROM site_visits WHERE ip_address = ? ORDER BY last_seen_at DESC LIMIT 1', [ip]);
-  if (visits[0]) {
-    const isNewVisit = Date.now() - parseDate(visits[0].last_seen_at).getTime() >= NEW_VISIT_AFTER_MS;
-    await pool.execute(
-      'UPDATE site_visits SET visitor_key = ?, user_agent = ?, last_path = ?, visit_count = visit_count + ?, last_seen_at = ? WHERE id = ?',
-      [visitorKey, userAgent, path, isNewVisit ? 1 : 0, now, visits[0].id],
-    );
-  } else {
-    await pool.execute(
-      'INSERT INTO site_visits (visitor_key, ip_address, user_agent, first_path, last_path, visit_count, first_seen_at, last_seen_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',
-      [visitorKey, ip, userAgent, path, path, now, now],
-    );
-  }
-
-  const [logs] = await pool.query<RowDataPacket[]>('SELECT id, visited_path FROM site_visit_logs WHERE ip_address = ? ORDER BY visited_at DESC', [ip]);
-  if (logs.length === 0) {
-    await pool.execute(
-      'INSERT INTO site_visit_logs (visitor_key, ip_address, user_agent, visited_path, visited_at) VALUES (?, ?, ?, ?, ?)',
-      [visitorKey, ip, userAgent, path, now],
-    );
-    return;
-  }
-  const paths = new Set(logs.flatMap((log) => String(log.visited_path ?? '').split('|').map((part) => part.trim()).filter(Boolean)));
-  paths.add(path);
-  await pool.execute(
-    'UPDATE site_visit_logs SET visitor_key = ?, user_agent = ?, visited_path = ?, visited_at = ? WHERE id = ?',
-    [visitorKey, userAgent, [...paths].slice(0, 8).join(' | '), now, logs[0].id],
+  await query(
+    pool,
+    `WITH visit AS (
+       INSERT INTO site_visits AS v (visitor_key, ip_address, user_agent, first_path, last_path, first_seen_at, last_seen_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (visitor_key) DO UPDATE SET
+         user_agent = EXCLUDED.user_agent,
+         last_path = EXCLUDED.last_path,
+         visit_count = v.visit_count + CASE WHEN EXCLUDED.last_seen_at - v.last_seen_at >= interval '30 minutes' THEN 1 ELSE 0 END,
+         last_seen_at = EXCLUDED.last_seen_at
+     )
+     INSERT INTO site_visit_logs AS l (visitor_key, ip_address, user_agent, visited_path, visited_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (visitor_key) DO UPDATE SET
+       user_agent = EXCLUDED.user_agent,
+       visited_at = EXCLUDED.visited_at,
+       visited_path = CASE
+         WHEN EXCLUDED.visited_path = ANY(string_to_array(l.visited_path, ' | ')) OR cardinality(string_to_array(l.visited_path, ' | ')) >= 8 THEN l.visited_path
+         ELSE l.visited_path || ' | ' || EXCLUDED.visited_path
+       END`,
+    [visitorKey, ip, userAgent, path, path, now, now, visitorKey, ip, userAgent, path, now],
   );
-  if (logs.length > 1) await pool.query('DELETE FROM site_visit_logs WHERE id IN (?)', [logs.slice(1).map((log) => log.id)]);
 }

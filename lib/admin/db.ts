@@ -1,9 +1,7 @@
-import type { ResultSetHeader, RowDataPacket } from 'mysql2';
-import { getPool } from '../db';
+import { getPool, query, type Row, type Runner } from '../db';
 import { sqlNow } from '../request';
 
-/** A database row. Columns are read by name in the control panel screens. */
-export type Row = RowDataPacket;
+export type { Row };
 export type Value = string | number | null;
 export type Values = Record<string, Value>;
 
@@ -13,10 +11,8 @@ export function pool() {
   return connection;
 }
 
-type Runner = Pick<ReturnType<typeof pool>, 'query'>;
-
-export async function rows(sql: string, params: unknown[] = [], runner: Runner = pool()): Promise<Row[]> {
-  return (await runner.query<Row[]>(sql, params))[0];
+export function rows(sql: string, params: unknown[] = [], runner: Runner = pool()): Promise<Row[]> {
+  return query(runner, sql, params);
 }
 
 export async function first(sql: string, params: unknown[] = [], runner: Runner = pool()): Promise<Row | null> {
@@ -29,15 +25,18 @@ export function find(table: string, id: number): Promise<Row | null> {
 }
 
 export async function insert(table: string, values: Values, runner: Runner = pool()): Promise<number> {
-  return (await runner.query<ResultSetHeader>(`INSERT INTO ${table} SET ?`, [values]))[0].insertId;
+  const columns = Object.keys(values);
+  const sql = `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')}) RETURNING id`;
+  return (await query(runner, sql, Object.values(values)))[0].id;
 }
 
 export async function update(table: string, id: number, values: Values, runner: Runner = pool()): Promise<void> {
-  await runner.query(`UPDATE ${table} SET ? WHERE id = ?`, [values, id]);
+  const columns = Object.keys(values).map((column) => `${column} = ?`);
+  await query(runner, `UPDATE ${table} SET ${columns.join(', ')} WHERE id = ?`, [...Object.values(values), id]);
 }
 
 export async function remove(table: string, id: number): Promise<void> {
-  await pool().query(`DELETE FROM ${table} WHERE id = ?`, [id]);
+  await rows(`DELETE FROM ${table} WHERE id = ?`, [id]);
 }
 
 /** Creates or updates a row, keeping the created and updated times. */
@@ -68,19 +67,19 @@ export async function saveTranslated(
   values: Values,
   texts: Record<'ar' | 'en', Values>,
 ): Promise<number> {
-  const connection = await pool().getConnection();
+  const connection = await pool().connect();
   try {
-    await connection.beginTransaction();
+    await connection.query('BEGIN');
     const savedId = await save(table, id, values, connection);
     for (const [locale, fields] of Object.entries(texts)) {
       const existing = await first(`SELECT id FROM ${translationTable} WHERE ${foreignKey} = ? AND locale = ?`, [savedId, locale], connection);
       if (existing) await update(translationTable, existing.id, fields, connection);
       else await insert(translationTable, { ...fields, [foreignKey]: savedId, locale }, connection);
     }
-    await connection.commit();
+    await connection.query('COMMIT');
     return savedId;
   } catch (error) {
-    await connection.rollback();
+    await connection.query('ROLLBACK');
     throw error;
   } finally {
     connection.release();
@@ -89,5 +88,5 @@ export async function saveTranslated(
 
 export async function removeTranslated(table: string, translationTable: string, foreignKey: string, id: number): Promise<void> {
   await remove(table, id);
-  await pool().query(`DELETE FROM ${translationTable} WHERE ${foreignKey} = ?`, [id]);
+  await rows(`DELETE FROM ${translationTable} WHERE ${foreignKey} = ?`, [id]);
 }
