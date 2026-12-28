@@ -1,3 +1,0 @@
-import { NextResponse } from 'next/server';
-import { getPool } from '@/lib/db';
-export async function POST(request:Request){const db=getPool();if(!db)return NextResponse.json({error:'Database is not configured'},{status:503});const body=await request.json();const name=String(body.name??'').trim();if(!name)return NextResponse.json({error:'اسم الراعي مطلوب'},{status:400});const [result]=await db.query('INSERT INTO sponsors (name,logo_path,website_url,is_active,created_at,updated_at) VALUES (?,"",?,1,NOW(),NOW())',[name,body.website_url||null]);return NextResponse.json({ok:true,id:(result as {insertId:number}).insertId},{status:201});}

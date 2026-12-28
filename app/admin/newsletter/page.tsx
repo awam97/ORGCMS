@@ -1,3 +1,0 @@
-import {listSubscribers} from '@/lib/admin-data';
-import AdminDeleteButton from '@/components/AdminDeleteButton';
-export default async function NewsletterAdmin(){const rows=await listSubscribers();return <section><h1>المشتركون في النشرة</h1><p className="muted">إدارة قائمة البريد الإلكتروني.</p><table><thead><tr><th>البريد الإلكتروني</th><th>تاريخ الاشتراك</th><th>إجراءات</th></tr></thead><tbody>{rows.length?rows.map(r=><tr key={r.id}><td>{r.email}</td><td>{r.created_at||'—'}</td><td><AdminDeleteButton endpoint={`/api/newsletter/${r.id}`} label="إلغاء الاشتراك" /></td></tr>):<tr><td colSpan={3}>لا يوجد مشتركون بعد.</td></tr>}</tbody></table></section>}

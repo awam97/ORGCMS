@@ -9,15 +9,19 @@
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",
+    "@vercel/speed-insights": "^2.1.1",
+    "bcryptjs": "^3.0.3",
     "entities": "^6.0.1",
     "mysql2": "^3.11.5",
     "next": "^15.5.0",
+    "nodemailer": "^11.4.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/sanitize-html": "^2.16.2",

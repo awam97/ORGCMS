@@ -13,6 +13,7 @@ export async function getLocale(): Promise<Locale> {
   return (await cookies()).get(LOCALE_COOKIE)?.value === 'en' ? 'en' : 'ar';
 }
 
+/** Texts missing in Arabic appear in English, as in the original. */
 export function translator(locale: Locale): Translate {
-  return (key) => messages[locale][key] ?? `App.${key}`;
+  return (key) => messages[locale][key] ?? en[key as keyof typeof en] ?? `App.${key}`;
 }

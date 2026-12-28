@@ -1,3 +1,0 @@
-'use client';
-import {useState} from 'react';import {useRouter} from 'next/navigation';
-export default function ApplicationStatusSelect({id,value}:{id:number;value:string}){const router=useRouter();const [busy,setBusy]=useState(false);async function change(e:React.ChangeEvent<HTMLSelectElement>){setBusy(true);await fetch(`/api/applications/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:e.target.value})});setBusy(false);router.refresh();}return <select defaultValue={value} onChange={change} disabled={busy}><option value="pending">قيد المراجعة</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option></select>}

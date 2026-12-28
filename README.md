@@ -19,7 +19,15 @@ Rebuild the original CMS completely in Next.js, including the public website and
 ## Current status
 
 - **Public website**: ported from the original views, with the same markup, texts, addresses and forms, in Arabic and English.
-- **Control panel**: still the earlier foundation. It will be replaced by a port of the original screens.
+- **Control panel**: ported from the original views, with the same screens, texts, addresses, checks and audit log entries. Existing accounts and passwords keep working.
+
+Where the control panel differs from the original on purpose:
+
+- Two-factor sign-in works. The original never saved it, so it never asked for a code.
+- The password reset link is only sent by e-mail. The original showed it on the page when the e-mail failed, to anyone who asked.
+- A second item with the same title gets a numbered address instead of being lost.
+- The whole text is translated to English, not only its first sentence.
+- The Installer and the unlinked newsletter list are not included.
 
 The website reads the same MySQL tables as the CodeIgniter project. Pictures are served from `public/uploads`, which is not part of this repository; copy the original project's `public/uploads` folder there.
 
@@ -34,6 +42,12 @@ npm run dev
 
 Copy `.env.example` to `.env.local` and point the MySQL variables at the existing CodeIgniter database. The Next.js project uses the same schema and shows an empty state when the database is not configured.
 
-For Vercel, configure the same variables in the Production environment. Add `BLOB_READ_WRITE_TOKEN` from a Vercel Blob store to enable persistent production media uploads; without it, uploads use the local filesystem and will not persist across serverless instances. `SESSION_SECRET` (at least 32 random characters) is required to sign in to the control panel. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are an optional emergency login; leave them empty to turn it off.
+`.env.example` explains every variable. On Vercel, set them in the Production environment:
 
-After changing production variables, redeploy the `master` branch and verify the deployment build before testing uploads or authentication.
+- `DB_*` and `SESSION_SECRET` are required. Without a `SESSION_SECRET` of at least 32 characters nobody can sign in.
+- `BLOB_READ_WRITE_TOKEN` (a Vercel Blob store) is required to upload files. Vercel accepts requests up to about 4.5 MB, so larger files need another host.
+- `SITE_URL`, `SMTP_*` and `MAIL_FROM` are needed for password reset messages.
+
+Failed sign-ins are counted in the memory of each server instance: five within 15 minutes lock that username and address.
+
+After changing production variables, redeploy the `master` branch.

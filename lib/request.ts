@@ -31,3 +31,12 @@ export function tooManyAttempts(bucket: string, limit: number, windowSeconds: nu
 export function sqlNow(): string {
   return new Date().toISOString().slice(0, 19).replace('T', ' ');
 }
+
+export function attemptsReached(bucket: string, limit: number): boolean {
+  const entry = attempts.get(bucket);
+  return entry !== undefined && entry.expires > Date.now() && entry.count >= limit;
+}
+
+export function clearAttempts(bucket: string): void {
+  attempts.delete(bucket);
+}

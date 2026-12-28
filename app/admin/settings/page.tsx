@@ -1,2 +1,36 @@
-'use client';import {useEffect,useState} from 'react';
-export default function Settings(){const [name,setName]=useState('');const [tagline,setTagline]=useState('');const [locale,setLocale]=useState('ar');const [message,setMessage]=useState('');useEffect(()=>{fetch('/api/settings').then(r=>r.json()).then(data=>{setName(data.website_title||'');setTagline(data.tagline||'');setLocale(data.default_locale==='en'?'en':'ar')})},[]);async function save(e:React.FormEvent){e.preventDefault();const r=await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({website_title:name,tagline,default_locale:locale})});setMessage(r.ok?'تم حفظ الإعدادات بنجاح':'تعذر حفظ الإعدادات')}return <><h1>إعدادات الموقع</h1>{message&&<div className="card">{message}</div>}<form className="form" onSubmit={save}><label>اسم المنظمة<input value={name} onChange={e=>setName(e.target.value)} placeholder="اسم المنظمة"/></label><label>الشعار المختصر<input value={tagline} onChange={e=>setTagline(e.target.value)} placeholder="الشعار"/></label><label>اللغة الافتراضية<select value={locale} onChange={e=>setLocale(e.target.value)}><option value="ar">العربية</option><option value="en">English</option></select></label><button>حفظ الإعدادات</button></form></>}
+import { readFlash } from '@/lib/flash';
+import { getSite } from '@/lib/site';
+import Panel from '@/components/admin/Panel';
+import SettingsTabs from '@/components/admin/SettingsTabs';
+import { PageHero, VerticalTabs, t } from '@/components/admin/parts';
+
+export default async function Page() {
+  const [settings, flash] = await Promise.all([getSite(), readFlash()]);
+  return (
+    <Panel title={t('settings')} scripts={<script src="/assets/js/admin-settings.js" />}>
+      <PageHero icon="bi-gear" title={t('settings')} description={t('manage_global_settings')} />
+      <form action="/admin/settings/save" method="POST" id="settingsForm">
+        <VerticalTabs
+          active="general"
+          tabs={[
+            { id: 'general', icon: 'bi-info-circle', label: t('general_info') },
+            { id: 'design', icon: 'bi-palette', label: 'التصميم والهوية' },
+            { id: 'features', icon: 'bi-house-gear', label: 'إعدادات الصفحة الرئيسية' },
+            { id: 'content', icon: 'bi-file-earmark-richtext', label: t('content_blocks') },
+            { id: 'counters', icon: 'bi-bar-chart', label: t('homepage_counters') },
+            { id: 'contact', icon: 'bi-telephone', label: t('contact_details') },
+            { id: 'seo', icon: 'bi-search', label: t('seo_settings') },
+          ]}
+        >
+          <SettingsTabs settings={settings} old={flash.old} />
+        </VerticalTabs>
+        <div className="d-flex justify-content-end mb-5">
+          <button type="submit" className="btn btn-primary rounded-pill px-5 py-3 shadow-lg" id="saveBtn">
+            <i className="bi bi-save me-2"></i>
+            {` ${t('save_settings')}`}
+          </button>
+        </div>
+      </form>
+    </Panel>
+  );
+}

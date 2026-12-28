@@ -1,0 +1,27 @@
+body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e81a38;
+    color: #fff;
+}
+
+body.two-factor {
+    background: linear-gradient(135deg, #e81a38, #212529);
+}
+
+.card-2fa,
+.card-reset {
+    max-width: 460px;
+    width: 100%;
+    background: rgba(255,255,255,.95);
+    color: #212529;
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.22);
+}
+
+.card-2fa {
+    max-width: 430px;
+}
