@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function PublicLayout({children}:{children:React.ReactNode}){return <><header className="site-header"><Link href="/" className="brand">ORGCMS</Link><nav><Link href="/about">عن المنظمة</Link><Link href="/projects">المشاريع</Link><Link href="/news">الأخبار</Link><Link href="/events">الفعاليات</Link><Link href="/contact">اتصل بنا</Link><Link href="/join" className="button">انضم إلينا</Link></nav></header><main className="site-main">{children}</main><footer>© 2026 ORGCMS — جميع الحقوق محفوظة</footer></>}

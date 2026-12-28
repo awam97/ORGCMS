@@ -1,0 +1,2 @@
+'use client';
+export default function Join(){return <section className="section narrow"><p className="eyebrow">كن جزءاً من الأثر</p><h1>انضم إلينا</h1><form className="form" onSubmit={e=>{e.preventDefault();alert('تم إرسال طلبك بنجاح')}}><label>الاسم<input required/></label><label>البريد الإلكتروني<input type="email" required/></label><label>المدينة<input required/></label><label>نبذة عنك<textarea rows={5}/></label><button>إرسال الطلب</button></form></section>}

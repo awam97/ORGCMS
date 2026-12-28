@@ -1,0 +1,2 @@
+'use client';
+export default function Contact(){return <section className="section narrow"><p className="eyebrow">تواصل معنا</p><h1>اتصل بنا</h1><form className="form" onSubmit={e=>{e.preventDefault();alert('تم إرسال رسالتك بنجاح')}}><label>الاسم<input required/></label><label>البريد الإلكتروني<input type="email" required/></label><label>الرسالة<textarea rows={6} required/></label><button>إرسال الرسالة</button></form></section>}

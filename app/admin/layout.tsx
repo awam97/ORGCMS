@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function AdminLayout({children}:{children:React.ReactNode}){return <div className="admin-shell"><aside><h2>ORGCMS</h2><nav><Link href="/admin">لوحة التحكم</Link><Link href="/admin/projects">المشاريع</Link><Link href="/admin/news">الأخبار</Link><Link href="/admin/events">الفعاليات</Link><Link href="/admin/team">الفريق</Link><Link href="/admin/settings">الإعدادات</Link></nav></aside><main>{children}</main></div>}

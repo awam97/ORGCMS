@@ -1,0 +1,1 @@
+export default function Events(){return <section className="section"><p className="eyebrow">شارك معنا</p><h1>الفعاليات</h1><div className="card"><h2>ملتقى العمل التطوعي</h2><p className="muted">فعالية قادمة — التاريخ يحدد من الإدارة.</p><button>التسجيل</button></div></section>}
