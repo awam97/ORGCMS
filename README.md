@@ -26,3 +26,7 @@ The initial Next.js foundation is available with an Arabic RTL admin shell, dash
 npm install
 npm run dev
 ```
+
+## Database
+
+Copy `.env.example` to `.env.local` and point the MySQL variables at the existing CodeIgniter database. The Next.js project uses the same `projects` and `project_translations` tables and will show an empty state when the database is not configured.
