@@ -1,6 +1,6 @@
 import { getPool } from './db';
 import {cookies} from 'next/headers';
-async function resolvedLocale(locale?:string){return locale??((await cookies()).get('orgcms_locale')?.value==='en'?'en':'ar');}
+async function resolvedLocale(locale?:string){if(locale)return locale;const cookie=(await cookies()).get('orgcms_locale')?.value;if(cookie)return cookie==='en'?'en':'ar';const db=getPool();if(db){const [rows]=await db.query('SELECT `value` FROM settings WHERE `key`="default_locale" LIMIT 1');return (rows as {value:string}[])[0]?.value==='en'?'en':'ar';}return 'ar';}
 
 export type NewsItem={id:number;slug:string;image:string|null;title:string;content:string|null;created_at:string|null};
 export type EventItem={id:number;slug:string;event_date:string;location:string;image:string|null;title:string;details:string|null};

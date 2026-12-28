@@ -1,7 +1,7 @@
 import { getPool } from './db';
 import {cookies} from 'next/headers';
 import type { ResultSetHeader } from 'mysql2/promise';
-async function resolvedLocale(locale?:string){return locale??((await cookies()).get('orgcms_locale')?.value==='en'?'en':'ar');}
+async function resolvedLocale(locale?:string){if(locale)return locale;const cookie=(await cookies()).get('orgcms_locale')?.value;if(cookie)return cookie==='en'?'en':'ar';const db=getPool();if(db){const [rows]=await db.query('SELECT `value` FROM settings WHERE `key`="default_locale" LIMIT 1');return (rows as {value:string}[])[0]?.value==='en'?'en':'ar';}return 'ar';}
 
 export type Project = { id:number; slug:string; image:string|null; status:string; allow_enrollment:number; category:string|null; location:string|null; start_date:string|null; title:string; description:string|null };
 
