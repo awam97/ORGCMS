@@ -22,6 +22,7 @@ const HOME_SECTIONS = 'cta,hero,news,projects,statistics,vision';
 export const SETTINGS: Record<string, Record<string, Check>> = {
   general: {
     website_title: (value) => isText(value, 3, 120),
+    website_title_en: upTo(120),
     tagline: upTo(255),
     copyright_text: upTo(255),
     font_family: oneOf(

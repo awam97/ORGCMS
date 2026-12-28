@@ -63,6 +63,11 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
               />
             </div>
             <div className="col-md-12">
+              <label className="form-label fw-bold small">{t('website_title_en')}</label>{' '}
+              <input type="text" name="settings[general][website_title_en]" className="form-control rounded-4 p-3" dir="ltr" maxLength={120} defaultValue={value('general', 'website_title_en')} />{' '}
+              <small className="text-muted d-block mt-2">{t('website_title_en_desc')}</small>
+            </div>
+            <div className="col-md-12">
               <label className="form-label fw-bold small">{t('tagline')}</label>
               <textarea name="settings[general][tagline]" className="form-control rounded-4 p-3" rows={3} defaultValue={value('general', 'tagline')}></textarea>
             </div>
@@ -380,7 +385,7 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
             </div>
             <div className="col-md-12">
               <label className="form-label fw-bold small">{t('about_story_en')}</label>
-              <textarea name="settings[content][about_story_en]" className="form-control rounded-4 p-3" rows={4} dir="ltr" defaultValue={value('content', 'about_story_en')} placeholder={withName(translator('en')('our_story_desc'), settings)}></textarea>
+              <textarea name="settings[content][about_story_en]" className="form-control rounded-4 p-3" rows={4} dir="ltr" defaultValue={value('content', 'about_story_en')} placeholder={withName(translator('en')('our_story_desc'), settings, 'en')}></textarea>
             </div>
             <div className="col-md-12">
               <label className="form-label fw-bold small">{t('about_years')}</label>{' '}

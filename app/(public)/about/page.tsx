@@ -10,10 +10,10 @@ export default async function AboutPage() {
   const t = translator(locale);
   const site = await getSite();
   const team = await listTeam(locale);
-  const aboutTitle = `${t('about_title_prefix')} ${siteName(site)}`;
+  const aboutTitle = `${t('about_title_prefix')} ${siteName(site, locale)}`;
   const aboutStoryImage = site.value('about_story_image').trim()
     || 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop';
-  const story = site.value(`about_story_${locale}`).trim() || withName(t('our_story_desc'), site);
+  const story = site.value(`about_story_${locale}`).trim() || withName(t('our_story_desc'), site, locale);
   const years = site.value('about_years').trim() || '6';
   // The original page always shows these standard texts; the ones typed in Settings appear on the homepage.
   const visionText = t('vision_desc');

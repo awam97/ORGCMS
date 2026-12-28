@@ -42,7 +42,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
   const showAbout = shown('show_about');
   const showJoin = shown('show_join');
   const socialLinks = readSocialLinks(site);
-  const siteTitle = siteName(site);
+  const siteTitle = siteName(site, locale);
   const logoUrl = url(site.value('logo_path', DEFAULT_LOGO).trim());
   const whiteLogoUrl = url(site.value('white_logo_path', DEFAULT_WHITE_LOGO).trim());
   const faviconUrl = url(site.value('favicon_path', 'favicon.ico').trim());
@@ -223,7 +223,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
               </div>
             </div>
             <div className="text-center pt-4 mt-5 border-top border-secondary text-secondary small">
-              {site.value('copyright_text', defaultCopyright(site))}
+              {site.value('copyright_text', defaultCopyright(site, locale))}
             </div>
           </div>
         </footer>

@@ -37,7 +37,7 @@ export function icsContent(event: PublicEvent, site: Site, origin: string): stri
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    `PRODID:-//${siteName(site).replace(/[^A-Za-z0-9 -]/g, '')}//Events//EN`,
+    `PRODID:-//${siteName(site, 'en').replace(/[^A-Za-z0-9 -]/g, '')}//Events//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
