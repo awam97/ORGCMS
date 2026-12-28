@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Flash } from '@/lib/flash';
-import { t } from './parts';
+import { getSite, primaryColor } from '@/lib/site';
+import { panelTitle } from './parts';
 
 export function FontLinks() {
   return (
@@ -15,17 +16,18 @@ export function FontLinks() {
 type Props = { title: string; icon: string; hint: string; flash: Flash; twoFactor?: boolean; children: ReactNode };
 
 /** The plain card used for the two-factor code and for resetting a password. */
-export default function AuthPage({ title, icon, hint, flash, twoFactor, children }: Props) {
+export default async function AuthPage({ title, icon, hint, flash, twoFactor, children }: Props) {
+  const site = await getSite();
   return (
     <>
       <head>
-        <title>{`${title} - ${t('admin_panel')}`}</title>
+        <title>{panelTitle(title, site)}</title>
         <FontLinks />
         <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.rtl.min.css" />
         <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css" />
         <link rel="stylesheet" href="/assets/css/admin-auth.css" />
       </head>
-      <body className={twoFactor ? 'two-factor' : undefined}>
+      <body className={twoFactor ? 'two-factor' : undefined} style={{ '--primary-color': primaryColor(site) } as React.CSSProperties}>
         <div className={`${twoFactor ? 'card-2fa' : 'card-reset'} p-4 p-md-5`}>
           <div className="text-center mb-4">
             <i className={`bi ${icon} display-4 text-danger`}></i>

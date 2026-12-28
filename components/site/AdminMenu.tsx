@@ -3,7 +3,7 @@ import type { Row } from '@/lib/admin/db';
 import { avatar } from '@/lib/text';
 
 /** Replaces the sign-in link in the top bar while an administrator is signed in. */
-export default function AdminMenu({ admin, t }: { admin: Row; t: (key: string) => string }) {
+export default function AdminMenu({ admin, t, color }: { admin: Row; t: (key: string) => string; color: string }) {
   const name = displayName(admin);
   return (
     <div className="dropdown border-start ps-4">
@@ -13,7 +13,7 @@ export default function AdminMenu({ admin, t }: { admin: Row; t: (key: string) =
         data-bs-toggle="dropdown"
         aria-expanded="false"
       >
-        <img src={avatar(admin.avatar_path, name, '&size=128')} alt={name} width="24" height="24" className="rounded-circle" style={{ objectFit: 'cover' }} />
+        <img src={avatar(admin.avatar_path, name, color, '&size=128')} alt={name} width="24" height="24" className="rounded-circle" style={{ objectFit: 'cover' }} />
         <span className="fw-semibold">{name}</span>
       </button>
       <ul className="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-4 overflow-hidden">

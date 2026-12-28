@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { currentAdmin } from '@/lib/admin/auth';
 import { readFlash } from '@/lib/flash';
-import { getSite } from '@/lib/site';
+import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, getSite, primaryColor, siteName } from '@/lib/site';
 import { IMAGE_FALLBACK, hexToRgb, url } from '@/lib/text';
 import { FontLinks } from '@/components/admin/AuthPage';
 import { t } from '@/components/admin/parts';
@@ -9,11 +9,11 @@ import { t } from '@/components/admin/parts';
 export default async function Page() {
   if (await currentAdmin()) redirect('/admin');
   const [site, flash] = await Promise.all([getSite(), readFlash()]);
-  const title = site.value('website_title', 'Organization Website');
-  const primary = site.value('primary_color', '#e81a38');
+  const title = siteName(site);
+  const primary = primaryColor(site);
   const colors = {
     '--primary-color': primary,
-    '--secondary-color': site.value('secondary_color', '#333333'),
+    '--secondary-color': site.value('secondary_color', DEFAULT_SECONDARY_COLOR),
     '--primary-rgb': hexToRgb(primary),
     '--primary-hover': primary,
   };
@@ -37,7 +37,7 @@ export default async function Page() {
         <div className="d-flex flex-column align-items-center">
           <div className="login-card">
             <div className="text-center">
-              <img src={url(site.value('logo_path', 'assets/images/logo.png').trim())} alt={title} className="login-logo" data-fallback="/assets/images/logo.png" />
+              <img src={url(site.value('logo_path', DEFAULT_LOGO).trim())} alt={title} className="login-logo" data-fallback={url(DEFAULT_LOGO)} />
               <h3 className="fw-bold mb-1">{t('login')}</h3>
               <p className="text-secondary small mb-4">{t('portal_access')}</p>
             </div>

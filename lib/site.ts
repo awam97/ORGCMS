@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { getPool, query } from './db';
+import type { Locale } from './i18n';
 
 export type Site = {
   /** A setting by key, whatever its group. */
@@ -26,6 +27,23 @@ export const getSite = cache(async (): Promise<Site> => {
     group: (name) => groups.get(name) ?? {},
   };
 });
+
+/** Shown until a site has its own logos in Settings, and when one of them cannot be loaded. */
+export const DEFAULT_LOGO = 'assets/images/default-logo.svg';
+export const DEFAULT_WHITE_LOGO = 'assets/images/default-logo-white.svg';
+export const DEFAULT_PRIMARY_COLOR = '#0d6efd';
+export const DEFAULT_SECONDARY_COLOR = '#333333';
+
+/** The organization's name, as typed in Settings. English pages use the English name when there is one. */
+export const siteName = (site: Site, locale: Locale = 'ar') =>
+  (locale === 'en' && site.value('website_title_en').trim()) || site.value('website_title').trim() || 'Organization';
+
+/** Puts the organization's name in a standard text that has a place for it. */
+export const withName = (text: string, site: Site, locale: Locale = 'ar') => text.replaceAll('{name}', () => siteName(site, locale));
+
+export const defaultCopyright = (site: Site, locale: Locale = 'ar') => `© ${new Date().getUTCFullYear()} ${siteName(site, locale)}. All rights reserved.`;
+
+export const primaryColor = (site: Site) => site.value('primary_color', DEFAULT_PRIMARY_COLOR);
 
 export function socialLinks(site: Site) {
   const contact = site.group('contact');

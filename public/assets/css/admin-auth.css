@@ -4,12 +4,12 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e81a38;
+    background: var(--primary-color);
     color: #fff;
 }
 
 body.two-factor {
-    background: linear-gradient(135deg, #e81a38, #212529);
+    background: linear-gradient(135deg, var(--primary-color), #212529);
 }
 
 .card-2fa,

@@ -1,11 +1,12 @@
 import { requireAdmin } from '@/lib/admin/auth';
 import { readFlash } from '@/lib/flash';
+import { getSite, primaryColor } from '@/lib/site';
 import { avatar, url } from '@/lib/text';
 import Panel from '@/components/admin/Panel';
 import { PageAlert, t } from '@/components/admin/parts';
 
 export default async function Page() {
-  const [admin, flash] = await Promise.all([requireAdmin(), readFlash()]);
+  const [admin, site, flash] = await Promise.all([requireAdmin(), getSite(), readFlash()]);
   const old = (name: string, value: string) => flash.old?.[name] ?? value;
   return (
     <Panel title={t('profile')}>
@@ -26,7 +27,7 @@ export default async function Page() {
         <div className="col-lg-4">
           <div className="card border-0 shadow-sm rounded-5 p-4 text-center">
             <img
-              src={avatar(admin.avatar_path, admin.username, '&size=256')}
+              src={avatar(admin.avatar_path, admin.username, primaryColor(site), '&size=256')}
               alt={admin.username}
               className="rounded-circle mx-auto mb-3"
               style={{ width: '160px', height: '160px', objectFit: 'cover' }}

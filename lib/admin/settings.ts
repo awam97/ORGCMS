@@ -22,6 +22,7 @@ const HOME_SECTIONS = 'cta,hero,news,projects,statistics,vision';
 export const SETTINGS: Record<string, Record<string, Check>> = {
   general: {
     website_title: (value) => isText(value, 3, 120),
+    website_title_en: upTo(120),
     tagline: upTo(255),
     copyright_text: upTo(255),
     font_family: oneOf(
@@ -56,7 +57,7 @@ export const SETTINGS: Record<string, Record<string, Check>> = {
     instagram: isOptionalUrl,
     linkedin: isOptionalUrl,
   },
-  content: { core_values: upTo(2000), vision: upTo(2000), mission: upTo(2000), goals: upTo(2000), homepage_cta_title: upTo(255), homepage_cta_description: upTo(1000) },
+  content: { about_story_ar: upTo(2000), about_story_en: upTo(2000), about_years: count, core_values: upTo(2000), vision: upTo(2000), mission: upTo(2000), goals: upTo(2000), homepage_cta_title: upTo(255), homepage_cta_description: upTo(1000) },
   counters: { active_projects: count, beneficiaries: count, partners: count, cities_reached: count },
   features: {
     show_vision: onOff,

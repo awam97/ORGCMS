@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:cr
 import nodemailer from 'nodemailer';
 import { translator } from '../i18n';
 import { sessionsConfigured } from '../session';
-import type { Site } from '../site';
+import { siteName, type Site } from '../site';
 import { first } from './db';
 import type { Form } from './form';
 import { isEmail } from './validate';
@@ -91,7 +91,7 @@ export async function sendMail(site: Site, to: string, subject: string, text: st
       greetingTimeout: 8000,
       socketTimeout: 12000,
     });
-    await transport.sendMail({ from: { name: site.value('website_title', 'Organization'), address }, to, subject, text });
+    await transport.sendMail({ from: { name: siteName(site), address }, to, subject, text });
     return null;
   } catch (error) {
     const { code = '', message = '' } = error as { code?: string; message?: string };
