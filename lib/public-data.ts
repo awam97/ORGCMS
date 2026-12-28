@@ -38,10 +38,13 @@ function translated<T>(table: keyof typeof SOURCES, locale: Locale, { where, par
   );
 }
 
+const PUBLISHED_NEWS = "news.status = 'published'";
+
 export const listSliders = (locale: Locale) => translated<PublicSlider>('sliders', locale);
 export const listTeam = (locale: Locale) => translated<PublicMember>('team', locale);
 export const listProjects = (locale: Locale, limit?: number) => translated<PublicProject>('projects', locale, { limit });
-export const listNews = (locale: Locale, limit?: number) => translated<PublicNews>('news', locale, { limit });
+/** Visitors only see published news; drafts stay in the control panel. */
+export const listNews = (locale: Locale, limit?: number) => translated<PublicNews>('news', locale, { where: PUBLISHED_NEWS, limit });
 export const listEvents = (locale: Locale) => translated<PublicEvent>('events', locale);
 
 export async function findProject(locale: Locale, slug: string) {
@@ -49,11 +52,11 @@ export async function findProject(locale: Locale, slug: string) {
 }
 
 export async function findNews(locale: Locale, slug: string) {
-  return (await translated<PublicNews>('news', locale, { where: 'news.slug = ?', params: [slug] }))[0] ?? null;
+  return (await translated<PublicNews>('news', locale, { where: `news.slug = ? AND ${PUBLISHED_NEWS}`, params: [slug] }))[0] ?? null;
 }
 
 export const recentNews = (locale: Locale, exceptSlug: string) =>
-  translated<PublicNews>('news', locale, { where: 'news.slug != ?', params: [exceptSlug], limit: 5 });
+  translated<PublicNews>('news', locale, { where: `news.slug != ? AND ${PUBLISHED_NEWS}`, params: [exceptSlug], limit: 5 });
 
 /** Events are linked by id; older links by slug keep working. */
 export async function findEvent(locale: Locale, identifier: string) {
