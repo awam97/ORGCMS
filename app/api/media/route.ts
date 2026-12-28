@@ -1,0 +1,6 @@
+import { NextResponse } from 'next/server';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { getPool } from '@/lib/db';
+export async function POST(request: Request) { const db = getPool(); if (!db) return NextResponse.json({ error: 'Database is not configured' }, { status: 503 }); const form = await request.formData(); const file = form.get('file'); if (!(file instanceof File) || file.size === 0) return NextResponse.json({ error: 'يرجى اختيار ملف' }, { status: 400 }); if (file.size > 10 * 1024 * 1024) return NextResponse.json({ error: 'الحد الأقصى لحجم الملف هو 10 ميجابايت' }, { status: 413 }); const extension = path.extname(file.name).toLowerCase().replace(/[^a-z0-9.]/g, ''); const safeName = `${randomUUID()}${extension}`; const relativePath = `/uploads/media/${safeName}`; const directory = path.join(process.cwd(), 'public', 'uploads', 'media'); await mkdir(directory, { recursive: true }); await writeFile(path.join(directory, safeName), Buffer.from(await file.arrayBuffer())); await db.query('INSERT INTO media (file_name,file_path,file_type,file_size,created_at) VALUES (?,?,?,?,NOW())', [file.name, relativePath, file.type || 'application/octet-stream', file.size]); return NextResponse.json({ ok: true, path: relativePath }, { status: 201 }); }
