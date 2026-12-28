@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
-import type { Site } from '@/lib/site';
+import { DEFAULT_LOGO, DEFAULT_PRIMARY_COLOR, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, type Site } from '@/lib/site';
+import { translator } from '@/lib/i18n';
 import { url } from '@/lib/text';
 import { t } from './parts';
 
@@ -36,8 +37,8 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
   const value = (group: string, key: string, fallback = '') => old[`settings[${group}][${key}]`] ?? settings.group(group)[key] ?? fallback;
   const fontFamily = value('general', 'font_family', 'Poppins');
   const hideEmptySections = value('features', 'hide_empty_sections', '1');
-  const logoPath = value('general', 'logo_path', 'assets/images/logo.png');
-  const whiteLogoPath = value('general', 'white_logo_path', 'assets/images/logo-white.png');
+  const logoPath = value('general', 'logo_path', DEFAULT_LOGO);
+  const whiteLogoPath = value('general', 'white_logo_path', DEFAULT_WHITE_LOGO);
   const faviconPath = value('general', 'favicon_path', 'favicon.ico');
   const landingHeroImage = value('general', 'landing_hero_bg_image');
   const aboutStoryImage = value('general', 'about_story_image');
@@ -116,10 +117,10 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
                   type="color"
                   name="settings[general][primary_color]"
                   className="form-control form-control-color"
-                  defaultValue={value('general', 'primary_color', '#e81a38')}
+                  defaultValue={value('general', 'primary_color', DEFAULT_PRIMARY_COLOR)}
                   title="Choose primary color"
                 />{' '}
-                <input type="text" className="form-control rounded-end-4" defaultValue={value('general', 'primary_color', '#e81a38')} readOnly />
+                <input type="text" className="form-control rounded-end-4" defaultValue={value('general', 'primary_color', DEFAULT_PRIMARY_COLOR)} readOnly />
               </div>
             </div>
             <div className="col-md-6">
@@ -129,10 +130,10 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
                   type="color"
                   name="settings[general][secondary_color]"
                   className="form-control form-control-color"
-                  defaultValue={value('general', 'secondary_color', '#333333')}
+                  defaultValue={value('general', 'secondary_color', DEFAULT_SECONDARY_COLOR)}
                   title="Choose secondary color"
                 />{' '}
-                <input type="text" className="form-control rounded-end-4" defaultValue={value('general', 'secondary_color', '#333333')} readOnly />
+                <input type="text" className="form-control rounded-end-4" defaultValue={value('general', 'secondary_color', DEFAULT_SECONDARY_COLOR)} readOnly />
               </div>
             </div>
             <div className="col-md-12">
@@ -373,6 +374,18 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
             {` ${t('content_blocks_desc')}`}
           </div>
           <div className="row g-3">
+            <div className="col-md-12">
+              <label className="form-label fw-bold small">{t('about_story_ar')}</label>
+              <textarea name="settings[content][about_story_ar]" className="form-control rounded-4 p-3" rows={4} defaultValue={value('content', 'about_story_ar')} placeholder={t('our_story_desc')}></textarea>
+            </div>
+            <div className="col-md-12">
+              <label className="form-label fw-bold small">{t('about_story_en')}</label>
+              <textarea name="settings[content][about_story_en]" className="form-control rounded-4 p-3" rows={4} dir="ltr" defaultValue={value('content', 'about_story_en')} placeholder={translator('en')('our_story_desc')}></textarea>
+            </div>
+            <div className="col-md-12">
+              <label className="form-label fw-bold small">{t('about_years')}</label>{' '}
+              <input type="number" min={0} name="settings[content][about_years]" className="form-control rounded-4 p-3" defaultValue={value('content', 'about_years', '6')} />
+            </div>
             <div className="col-md-12">
               <label className="form-label fw-bold small">{t('core_values')}</label>
               <textarea name="settings[content][core_values]" className="form-control rounded-4 p-3" rows={4} defaultValue={value('content', 'core_values')}></textarea>

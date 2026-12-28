@@ -1,10 +1,14 @@
 import { Fragment, type ReactNode } from 'react';
 import type { Flash } from '@/lib/flash';
 import { translator } from '@/lib/i18n';
+import type { Site } from '@/lib/site';
 import { numberFormat, url } from '@/lib/text';
 
 /** The control panel is always in Arabic, as in the original. */
 export const t = translator('ar');
+
+/** Browser tab title: the screen, then the organization the panel belongs to. */
+export const panelTitle = (title: string, site: Site) => `${title} - ${t('admin_panel')} ${site.value('website_title')}`.trim();
 
 const has = (value?: string) => (value ?? '').trim() !== '';
 

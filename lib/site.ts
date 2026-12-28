@@ -27,6 +27,14 @@ export const getSite = cache(async (): Promise<Site> => {
   };
 });
 
+/** Shown until a site has its own logos in Settings, and when one of them cannot be loaded. */
+export const DEFAULT_LOGO = 'assets/images/default-logo.svg';
+export const DEFAULT_WHITE_LOGO = 'assets/images/default-logo-white.svg';
+export const DEFAULT_PRIMARY_COLOR = '#e81a38';
+export const DEFAULT_SECONDARY_COLOR = '#333333';
+
+export const primaryColor = (site: Site) => site.value('primary_color', DEFAULT_PRIMARY_COLOR);
+
 export function socialLinks(site: Site) {
   const contact = site.group('contact');
   const link = (key: string) => contact[key] ?? site.value(key);

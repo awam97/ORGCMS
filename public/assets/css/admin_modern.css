@@ -176,7 +176,7 @@ a { text-decoration: none; }
 .list-group-item.active {
     background-color: var(--admin-primary) !important;
     color: white !important;
-    box-shadow: 0 4px 15px rgba(232, 26, 56, 0.3);
+    box-shadow: 0 4px 15px rgba(var(--admin-primary-rgb), 0.3);
 }
 
 /* Settings drag-and-drop list uses a light card, not the dark sidebar. */
@@ -240,7 +240,7 @@ a { text-decoration: none; }
     margin-bottom: 1rem;
 }
 
-.bg-soft-primary { background-color: rgba(232, 26, 56, 0.1); color: var(--admin-primary); }
+.bg-soft-primary { background-color: rgba(var(--admin-primary-rgb), 0.1); color: var(--admin-primary); }
 .bg-soft-success { background-color: rgba(40, 167, 69, 0.1); color: #28a745; }
 .bg-soft-warning { background-color: rgba(255, 193, 7, 0.1); color: #ffc107; }
 .bg-soft-info { background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; }
@@ -300,21 +300,21 @@ a { text-decoration: none; }
 }
 
 .admin-table tbody tr:hover {
-    background: rgba(232, 26, 56, 0.03);
+    background: rgba(var(--admin-primary-rgb), 0.03);
 }
 
 /* Buttons */
 .btn-primary {
     background: var(--admin-primary);
     border: none;
-    box-shadow: 0 10px 20px rgba(232, 26, 56, 0.18);
+    box-shadow: 0 10px 20px rgba(var(--admin-primary-rgb), 0.18);
 }
 .btn-primary:hover {
-    background: #f04463;
-    border-color: #f04463;
+    background: color-mix(in srgb, var(--admin-primary) 82%, white);
+    border-color: color-mix(in srgb, var(--admin-primary) 82%, white);
     color: #fff;
     transform: translateY(-1px);
-    box-shadow: 0 14px 26px rgba(232, 26, 56, 0.24);
+    box-shadow: 0 14px 26px rgba(var(--admin-primary-rgb), 0.24);
 }
 .btn-light {
     border: 1px solid var(--admin-border);
@@ -322,9 +322,9 @@ a { text-decoration: none; }
     color: var(--admin-secondary);
 }
 .btn-light:hover {
-    background: rgba(232, 26, 56, 0.08);
+    background: rgba(var(--admin-primary-rgb), 0.08);
     color: var(--admin-primary);
-    border-color: rgba(232, 26, 56, 0.25);
+    border-color: rgba(var(--admin-primary-rgb), 0.25);
 }
 .btn-outline-secondary {
     color: var(--admin-secondary);
@@ -339,7 +339,7 @@ a { text-decoration: none; }
 }
 .btn-outline-primary {
     color: var(--admin-primary);
-    border-color: rgba(232, 26, 56, 0.35);
+    border-color: rgba(var(--admin-primary-rgb), 0.35);
 }
 .btn-outline-primary:hover,
 .btn-outline-primary:focus-visible {
@@ -350,12 +350,12 @@ a { text-decoration: none; }
 .btn-danger,
 .btn-outline-danger {
     color: var(--admin-primary);
-    border-color: rgba(232, 26, 56, 0.35);
+    border-color: rgba(var(--admin-primary-rgb), 0.35);
 }
 .btn-danger {
     background: var(--admin-primary);
     border-color: var(--admin-primary);
-    box-shadow: 0 10px 20px rgba(232, 26, 56, 0.18);
+    box-shadow: 0 10px 20px rgba(var(--admin-primary-rgb), 0.18);
 }
 .btn-danger:hover,
 .btn-outline-danger:hover,
@@ -407,13 +407,13 @@ a { text-decoration: none; }
 
 .nav-pills .nav-link:hover {
     color: var(--admin-primary);
-    background: rgba(232, 26, 56, 0.05);
+    background: rgba(var(--admin-primary-rgb), 0.05);
 }
 
 .nav-pills .nav-link.active {
     background: var(--admin-primary);
     color: #fff;
-    box-shadow: 0 10px 20px rgba(232, 26, 56, 0.16);
+    box-shadow: 0 10px 20px rgba(var(--admin-primary-rgb), 0.16);
 }
 
 /* Cards */
@@ -495,7 +495,7 @@ a { text-decoration: none; }
     border: 1px solid rgba(15, 23, 42, 0.12);
 }
 .form-control:focus, .form-select:focus {
-    border-color: rgba(232, 26, 56, 0.35);
+    border-color: rgba(var(--admin-primary-rgb), 0.35);
     box-shadow: var(--admin-focus);
 }
 
@@ -840,7 +840,7 @@ html[dir="rtl"] .list-group-item i {
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-md);
-    background: rgba(232, 26, 56, 0.08);
+    background: rgba(var(--admin-primary-rgb), 0.08);
     color: var(--admin-primary);
     flex: 0 0 auto;
 }

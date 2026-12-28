@@ -1,5 +1,6 @@
 :root {
   --primary-color: #e81a38;
+  --primary-rgb: 232, 26, 56;
   --primary-hover: #c5142e;
   --secondary-color: #333333;
   --bg-color: #f8f9fa;
@@ -142,10 +143,10 @@ html[dir="rtl"] body {
 }
 
 .glass-badge {
-    background: rgba(232, 26, 56, 0.15) !important;
+    background: rgba(var(--primary-rgb), 0.15) !important;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(232, 26, 56, 0.2);
+    border: 1px solid rgba(var(--primary-rgb), 0.2);
     color: var(--primary-color) !important;
     font-weight: 700;
 }
@@ -216,7 +217,7 @@ html[dir="rtl"] body {
   transform: scale(1.1) rotate(5deg);
   background: var(--primary-hover);
   color: white;
-  box-shadow: 0 20px 40px rgba(232, 26, 56, 0.2);
+  box-shadow: 0 20px 40px rgba(var(--primary-rgb), 0.2);
 }
 
 .empty-state h3 {
@@ -239,7 +240,7 @@ html[dir="rtl"] body {
 }
 
 .bg-primary-subtle {
-  background-color: rgba(232, 26, 56, 0.1) !important;
+  background-color: rgba(var(--primary-rgb), 0.1) !important;
 }
 
 .btn-primary {
@@ -437,7 +438,7 @@ html[dir="rtl"] body {
 .btn-primary:focus {
   background-color: var(--primary-hover);
   border-color: var(--primary-hover);
-  box-shadow: 0 4px 10px rgba(232, 26, 56, 0.4);
+  box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.4);
   color: white;
 }
 
@@ -453,7 +454,7 @@ html[dir="rtl"] body {
   background-color: var(--primary-color);
   color: white;
   border-color: var(--primary-color);
-  box-shadow: 0 4px 10px rgba(232, 26, 56, 0.4);
+  box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.4);
 }
 
 /* Dark Button */
@@ -831,7 +832,7 @@ html[dir="rtl"] .project-badge {
 .filter-nav .nav-link.active {
   background-color: var(--primary-color) !important;
   color: white !important;
-  box-shadow: 0 5px 15px rgba(232, 26, 56, 0.3);
+  box-shadow: 0 5px 15px rgba(var(--primary-rgb), 0.3);
 }
 
 /* Project Detail */
@@ -866,7 +867,7 @@ html[dir="rtl"] .project-badge {
 .project-meta-icon {
   width: 40px;
   height: 40px;
-  background: rgba(232, 26, 56, 0.1);
+  background: rgba(var(--primary-rgb), 0.1);
   color: var(--primary-color);
   display: flex;
   align-items: center;
@@ -948,7 +949,7 @@ html[dir="rtl"] .project-meta-icon {
 
 .news-date-badge {
   display: inline-block;
-  background: rgba(232, 26, 56, 0.1);
+  background: rgba(var(--primary-rgb), 0.1);
   color: var(--primary-color);
   padding: 4px 12px;
   border-radius: var(--radius-sm);
@@ -1119,7 +1120,7 @@ html[dir="rtl"] .fc {
   padding: 4px 8px !important;
   font-weight: 600 !important;
   font-size: 0.8rem !important;
-  box-shadow: 0 4px 8px rgba(232, 26, 56, 0.15) !important;
+  box-shadow: 0 4px 8px rgba(var(--primary-rgb), 0.15) !important;
 }
 
 .fc-theme-standard td,

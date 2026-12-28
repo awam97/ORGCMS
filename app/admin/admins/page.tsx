@@ -2,13 +2,14 @@ import { Fragment } from 'react';
 import { displayName } from '@/lib/admin/auth';
 import { rows } from '@/lib/admin/db';
 import { readFlash } from '@/lib/flash';
+import { getSite, primaryColor } from '@/lib/site';
 import { avatar, url } from '@/lib/text';
 import Panel from '@/components/admin/Panel';
 import { PageAlert, t } from '@/components/admin/parts';
 
 export default async function Page() {
   const admins = await rows("SELECT * FROM users WHERE role = 'admin' ORDER BY created_at DESC, id");
-  const flash = await readFlash();
+  const [site, flash] = await Promise.all([getSite(), readFlash()]);
   return (
     <Panel title={t('manage_admins')}>
       <div className="d-flex justify-content-between align-items-center mb-4">
@@ -39,7 +40,7 @@ export default async function Page() {
                     <div className="p-4 pb-3 text-center position-relative">
                       <div className="position-relative d-inline-flex">
                         <img
-                          src={avatar(admin.avatar_path, displayName(admin), '&size=256')}
+                          src={avatar(admin.avatar_path, displayName(admin), primaryColor(site), '&size=256')}
                           alt={displayName(admin)}
                           className="rounded-circle shadow-sm border border-4 border-white"
                           style={{ width: '108px', height: '108px', objectFit: 'cover' }}

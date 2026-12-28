@@ -13,6 +13,8 @@ export default async function AboutPage() {
   const aboutTitle = `${t('about_title_prefix')} ${site.value('website_title', 'Organization')}`;
   const aboutStoryImage = site.value('about_story_image').trim()
     || 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop';
+  const story = site.value(`about_story_${locale}`).trim() || t('our_story_desc');
+  const years = site.value('about_years').trim() || '6';
   // The original page always shows these standard texts; the ones typed in Settings appear on the homepage.
   const visionText = t('vision_desc');
   const missionText = t('mission_desc');
@@ -39,7 +41,7 @@ export default async function AboutPage() {
               <div className="pe-lg-5">
                 <h6 className="text-primary fw-bold text-uppercase mb-3">{aboutTitle}</h6>
                 <h2 className="display-5 fw-bold mb-4">{t('our_story')}</h2>
-                <p className="text-muted fs-5 leading-relaxed">{t('our_story_desc')}</p>
+                <p className="text-muted fs-5 leading-relaxed"><Lines text={story} /></p>
                 <div className="mt-4 pt-2">
                   <div className="d-flex align-items-center mb-3">
                     <div className="bg-primary-subtle p-2 rounded-circle me-3">
@@ -59,7 +61,7 @@ export default async function AboutPage() {
             <div className="col-lg-6 position-relative">
               <img src={aboutStoryImage} className="img-fluid rounded-4 shadow-lg" alt={t('our_story')} />
               <div className="position-absolute bottom-0 start-0 bg-primary text-white p-4 rounded-4 m-4 d-none d-md-block shadow-lg">
-                <h4 className="fw-bold mb-0">{t('years_experience')}</h4>
+                <h4 className="fw-bold mb-0">{t('years_experience').replace('{years}', years)}</h4>
                 <small>{t('community_development')}</small>
               </div>
             </div>

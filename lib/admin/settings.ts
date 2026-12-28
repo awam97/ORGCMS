@@ -56,7 +56,7 @@ export const SETTINGS: Record<string, Record<string, Check>> = {
     instagram: isOptionalUrl,
     linkedin: isOptionalUrl,
   },
-  content: { core_values: upTo(2000), vision: upTo(2000), mission: upTo(2000), goals: upTo(2000), homepage_cta_title: upTo(255), homepage_cta_description: upTo(1000) },
+  content: { about_story_ar: upTo(2000), about_story_en: upTo(2000), about_years: count, core_values: upTo(2000), vision: upTo(2000), mission: upTo(2000), goals: upTo(2000), homepage_cta_title: upTo(255), homepage_cta_description: upTo(1000) },
   counters: { active_projects: count, beneficiaries: count, partners: count, cities_reached: count },
   features: {
     show_vision: onOff,

@@ -29,7 +29,7 @@ Where the control panel differs from the original on purpose:
 - The whole text is translated to English, not only its first sentence.
 - The Installer and the unlinked newsletter list are not included.
 
-The website uses the same tables as the CodeIgniter project, in PostgreSQL instead of MySQL (`database/`). The original project's pictures are in `public/uploads`; pictures uploaded on the original site later have to be copied there.
+The website uses the same tables as the CodeIgniter project, in PostgreSQL instead of MySQL (`database/`). The original project's pictures are in `public/uploads` (VWYO's; other websites keep theirs in their Blob store); pictures uploaded on the original site later have to be copied there.
 
 ## Development
 
@@ -38,9 +38,22 @@ npm install
 npm run dev
 ```
 
+## One repository, several websites
+
+Every organization has its own Vercel project connected to this repository, so each merge to `master` is released on all of their websites. Each project has its own Neon database, Blob store, domain, `SESSION_SECRET`, `SITE_URL` and mail settings. Nothing is shared between them, so never copy these values from one project to another.
+
+- Whatever belongs to one organization (name, logos, colours, texts, contact details, sections shown) is kept in its Settings, not in the code. Until they are filled in, a site shows a placeholder logo, red, and general texts.
+- Something only one organization wants becomes a setting that is off by default, not a separate copy of the code.
+
+To add a website:
+
+1. Create a Neon database in `aws-eu-central-1`, next to where the functions run.
+2. Create a Vercel project from this repository, with a Blob store and the variables of `.env.example` in Production only.
+3. Deploy it: the build creates the tables. Then load the organization's content, or fill in Settings.
+
 ## Database
 
-Copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate`. It runs the files in `database/` that this database has not had yet, in order, and notes them in the `schema_migrations` table. Put every later change to the tables in a new numbered file, and run the command on each database. The website shows an empty state when the database is not configured.
+Copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate`. It runs the files in `database/` that this database has not had yet, in order, and notes them in the `schema_migrations` table. Put every later change to the tables in a new numbered file, and that is all: on Vercel, every production build runs the command on its own project's database, and a failed file stops that release. Preview builds never change a database. The previous version keeps serving during the build, so a change must also work with the previous code: add first, and remove only in a later release. The website shows an empty state when the database is not configured.
 
 `.env.example` explains every variable. On Vercel, set them in the Production environment:
 

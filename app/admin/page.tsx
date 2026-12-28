@@ -1,12 +1,14 @@
 import { Fragment } from 'react';
 import { displayName, requireAdmin } from '@/lib/admin/auth';
 import { dashboard } from '@/lib/admin/queries';
+import { getSite, primaryColor } from '@/lib/site';
 import { avatar, upload, url } from '@/lib/text';
 import Panel from '@/components/admin/Panel';
 import { DashboardCounter, DashboardSection, day, t } from '@/components/admin/parts';
 
 export default async function Page() {
   const admin = await requireAdmin();
+  const site = await getSite();
   const { stats, recentUsers, recentNews, recentProjects, recentEvents } = await dashboard();
   return (
     <Panel title={t('dashboard')}>
@@ -49,7 +51,7 @@ export default async function Page() {
               <Fragment key={i1}>
                 <div className="dashboard-entry d-flex align-items-center gap-3">
                   <img
-                    src={avatar(user.avatar_path, displayName(user), '&size=128')}
+                    src={avatar(user.avatar_path, displayName(user), primaryColor(site), '&size=128')}
                     alt={displayName(user)}
                     className="rounded-circle flex-shrink-0"
                     style={{ width: '44px', height: '44px', objectFit: 'cover' }}

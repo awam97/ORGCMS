@@ -91,6 +91,6 @@ export function hexToRgb(hex: string): string {
 }
 
 /** Picture made from the administrator's initials when none was uploaded. */
-export function avatar(path: string | null, name: string, size = ''): string {
-  return path ? url(path) : `https://ui-avatars.com/api/?name=${encodeURIComponent(name).replace(/%20/g, '+')}&background=e81a38&color=fff${size}`;
+export function avatar(path: string | null, name: string, color: string, size = ''): string {
+  return path ? url(path) : `https://ui-avatars.com/api/?name=${encodeURIComponent(name).replace(/%20/g, '+')}&background=${color.replace('#', '')}&color=fff${size}`;
 }

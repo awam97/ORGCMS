@@ -7,8 +7,8 @@ import type { Flash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
 import { activeSponsors } from '@/lib/public-data';
 import { PATH_HEADER, clientIp } from '@/lib/request';
-import { getSite, socialLinks as readSocialLinks, type Site } from '@/lib/site';
-import { IMAGE_FALLBACK, url } from '@/lib/text';
+import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, getSite, primaryColor, socialLinks as readSocialLinks, type Site } from '@/lib/site';
+import { IMAGE_FALLBACK, hexToRgb, url } from '@/lib/text';
 import { recordVisit } from '@/lib/visits';
 import AdminMenu from './AdminMenu';
 
@@ -43,8 +43,8 @@ export default async function Frontend({ title, children, flash: footerFlash = {
   const showJoin = shown('show_join');
   const socialLinks = readSocialLinks(site);
   const siteTitle = site.value('website_title', 'Organization Website');
-  const logoUrl = url(site.value('logo_path', 'assets/images/logo.png').trim());
-  const whiteLogoUrl = url(site.value('white_logo_path', 'assets/images/logo-white.png').trim());
+  const logoUrl = url(site.value('logo_path', DEFAULT_LOGO).trim());
+  const whiteLogoUrl = url(site.value('white_logo_path', DEFAULT_WHITE_LOGO).trim());
   const faviconUrl = url(site.value('favicon_path', 'favicon.ico').trim());
   const { fontsUrl, style } = theme(site);
 
@@ -75,7 +75,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
               {socialLinks.facebook ? (<a href={socialLinks.facebook} target="_blank" rel="noopener" className="text-white me-3 text-decoration-none"><i className="bi bi-facebook"></i></a>) : null}{" "}
               {socialLinks.twitter ? (<a href={socialLinks.twitter} target="_blank" rel="noopener" className="text-white me-3 text-decoration-none"><i className="bi bi-twitter-x"></i></a>) : null}{" "}
               {socialLinks.linkedin ? (<a href={socialLinks.linkedin} target="_blank" rel="noopener" className="text-white me-4 text-decoration-none"><i className="bi bi-linkedin"></i></a>) : null}
-              {admin ? <AdminMenu admin={admin} t={t} /> : (<a href="/admin/login" className="text-white text-decoration-none small border-start ps-4"><i className="bi bi-person-lock me-1"></i>{` ${t('login')}`}</a>)}
+              {admin ? <AdminMenu admin={admin} t={t} color={primaryColor(site)} /> : (<a href="/admin/login" className="text-white text-decoration-none small border-start ps-4"><i className="bi bi-person-lock me-1"></i>{` ${t('login')}`}</a>)}
             </div>
           </div>
         </div>
@@ -251,8 +251,10 @@ function theme(site: Site) {
   return {
     fontsUrl: `https://fonts.googleapis.com/css2?family=${fontFamily.replaceAll(' ', '+')}:${weights}&family=IBM+Plex+Sans+Arabic:${weights}&family=Poppins:${weights}&display=swap`,
     style: {
-      '--primary-color': site.value('primary_color', '#e81a38'),
-      '--secondary-color': site.value('secondary_color', '#333333'),
+      '--primary-color': primaryColor(site),
+      '--primary-hover': `color-mix(in srgb, ${primaryColor(site)} 85%, black)`,
+      '--primary-rgb': hexToRgb(primaryColor(site)),
+      '--secondary-color': site.value('secondary_color', DEFAULT_SECONDARY_COLOR),
       '--site-font-family': `'${fontFamily}', 'IBM Plex Sans Arabic', Poppins, sans-serif`,
       '--landing-hero-bg-image': `url('${heroUrl.replace(/['\\]/g, '\\$&')}')`,
       '--landing-hero-bg-position': 'center center',
