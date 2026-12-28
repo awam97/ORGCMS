@@ -29,7 +29,7 @@ Where the control panel differs from the original on purpose:
 - The whole text is translated to English, not only its first sentence.
 - The Installer and the unlinked newsletter list are not included.
 
-The website reads the same MySQL tables as the CodeIgniter project. Pictures are served from `public/uploads`, which is not part of this repository; copy the original project's `public/uploads` folder there.
+The website reads the same MySQL tables as the CodeIgniter project. The original project's pictures are in `public/uploads`; pictures uploaded on the original site later have to be copied there.
 
 ## Development
 
