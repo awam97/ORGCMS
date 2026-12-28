@@ -1,5 +1,6 @@
 import { getPool } from './db';
 import {cookies} from 'next/headers';
+import type { ResultSetHeader } from 'mysql2/promise';
 async function resolvedLocale(locale?:string){return locale??((await cookies()).get('orgcms_locale')?.value==='en'?'en':'ar');}
 
 export type Project = { id:number; slug:string; image:string|null; status:string; allow_enrollment:number; category:string|null; location:string|null; start_date:string|null; title:string; description:string|null };
@@ -17,7 +18,7 @@ export async function createProject(input: {title:string;description?:string;sta
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
-    const [result] = await connection.execute<mysql.ResultSetHeader>('INSERT INTO projects (slug,status,allow_enrollment,category,location,start_date,created_at,updated_at) VALUES (?,?,?,?,?,?,NOW(),NOW())', [input.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || `project-${Date.now()}`, input.status ?? 'ongoing', 0, input.category ?? '', input.location ?? '', input.start_date || null]);
+    const [result] = await connection.execute<ResultSetHeader>('INSERT INTO projects (slug,status,allow_enrollment,category,location,start_date,created_at,updated_at) VALUES (?,?,?,?,?,?,NOW(),NOW())', [input.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || `project-${Date.now()}`, input.status ?? 'ongoing', 0, input.category ?? '', input.location ?? '', input.start_date || null]);
     await connection.execute('INSERT INTO project_translations (project_id,locale,title,description) VALUES (?,?,?,?)', [result.insertId,'ar',input.title,input.description ?? '']);
     await connection.commit();
     return result.insertId;
