@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { DEFAULT_LOGO, DEFAULT_PRIMARY_COLOR, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, type Site } from '@/lib/site';
+import { DEFAULT_LOGO, DEFAULT_PRIMARY_COLOR, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, defaultCopyright, withName, type Site } from '@/lib/site';
 import { translator } from '@/lib/i18n';
 import { url } from '@/lib/text';
 import { t } from './parts';
@@ -59,7 +59,7 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
                 type="text"
                 name="settings[general][website_title]"
                 className="form-control rounded-4 p-3"
-                defaultValue={value('general', 'website_title', 'Organization Website')}
+                defaultValue={value('general', 'website_title', 'Organization')}
               />
             </div>
             <div className="col-md-12">
@@ -72,7 +72,7 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
                 type="text"
                 name="settings[general][copyright_text]"
                 className="form-control rounded-4 p-3"
-                defaultValue={value('general', 'copyright_text', `© ${new Date().getUTCFullYear()} Organization. All rights reserved.`)}
+                defaultValue={value('general', 'copyright_text', defaultCopyright(settings))}
               />{' '}
               <small className="text-muted d-block mt-2">يظهر في أسفل تذييل الموقع.</small>
             </div>
@@ -376,11 +376,11 @@ export default function SettingsTabs({ settings, old = {} }: { settings: Site; o
           <div className="row g-3">
             <div className="col-md-12">
               <label className="form-label fw-bold small">{t('about_story_ar')}</label>
-              <textarea name="settings[content][about_story_ar]" className="form-control rounded-4 p-3" rows={4} defaultValue={value('content', 'about_story_ar')} placeholder={t('our_story_desc')}></textarea>
+              <textarea name="settings[content][about_story_ar]" className="form-control rounded-4 p-3" rows={4} defaultValue={value('content', 'about_story_ar')} placeholder={withName(t('our_story_desc'), settings)}></textarea>
             </div>
             <div className="col-md-12">
               <label className="form-label fw-bold small">{t('about_story_en')}</label>
-              <textarea name="settings[content][about_story_en]" className="form-control rounded-4 p-3" rows={4} dir="ltr" defaultValue={value('content', 'about_story_en')} placeholder={translator('en')('our_story_desc')}></textarea>
+              <textarea name="settings[content][about_story_en]" className="form-control rounded-4 p-3" rows={4} dir="ltr" defaultValue={value('content', 'about_story_en')} placeholder={withName(translator('en')('our_story_desc'), settings)}></textarea>
             </div>
             <div className="col-md-12">
               <label className="form-label fw-bold small">{t('about_years')}</label>{' '}

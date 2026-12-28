@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
 import { listTeam } from '@/lib/public-data';
-import { getSite } from '@/lib/site';
+import { getSite, siteName, withName } from '@/lib/site';
 import { Lines, upload } from '@/lib/text';
 
 export default async function AboutPage() {
@@ -10,10 +10,10 @@ export default async function AboutPage() {
   const t = translator(locale);
   const site = await getSite();
   const team = await listTeam(locale);
-  const aboutTitle = `${t('about_title_prefix')} ${site.value('website_title', 'Organization')}`;
+  const aboutTitle = `${t('about_title_prefix')} ${siteName(site)}`;
   const aboutStoryImage = site.value('about_story_image').trim()
     || 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop';
-  const story = site.value(`about_story_${locale}`).trim() || t('our_story_desc');
+  const story = site.value(`about_story_${locale}`).trim() || withName(t('our_story_desc'), site);
   const years = site.value('about_years').trim() || '6';
   // The original page always shows these standard texts; the ones typed in Settings appear on the homepage.
   const visionText = t('vision_desc');

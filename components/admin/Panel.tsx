@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { displayName, requireAdmin } from '@/lib/admin/auth';
 import { readFlash } from '@/lib/flash';
 import { PATH_HEADER } from '@/lib/request';
-import { DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, getSite, primaryColor } from '@/lib/site';
+import { DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, getSite, primaryColor, siteName } from '@/lib/site';
 import { IMAGE_FALLBACK, avatar, hexToRgb, url } from '@/lib/text';
 import { Notifications, panelTitle, t } from './parts';
 
@@ -65,7 +65,7 @@ export default async function Panel({ title, children, scripts }: Props) {
           <div id="sidebar-overlay"></div>
           <div id="sidebar-wrapper">
             <div className="sidebar-heading">
-              <img src={adminWhiteLogoUrl} alt={site.value('website_title', 'Organization Website')} data-fallback={url(DEFAULT_WHITE_LOGO)} />
+              <img src={adminWhiteLogoUrl} alt={siteName(site)} data-fallback={url(DEFAULT_WHITE_LOGO)} />
             </div>
             <div className="list-group list-group-flush mt-3">
               {MENU.map(({ href, icon, label }) => (

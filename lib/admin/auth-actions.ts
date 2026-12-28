@@ -4,7 +4,7 @@ import { redirectWithFlash } from '../flash';
 import { translator } from '../i18n';
 import { attemptsReached, clearAttempts, clientIp, sqlNow, tooManyAttempts } from '../request';
 import { PENDING_COOKIE, PENDING_SECONDS, SESSION_COOKIE, SESSION_SECONDS, SETUP_COOKIE, sessionsConfigured, signToken } from '../session';
-import { getSite } from '../site';
+import { getSite, siteName } from '../site';
 import { auditor } from './audit';
 import { currentAdmin, pendingAdmin, tokenSubject } from './auth';
 import { first, insert, rows, update, type Row } from './db';
@@ -111,9 +111,9 @@ const sendResetLink: AuthAction = async (request, form) => {
   const site = await getSite();
   await sendMail(
     user.email,
-    t('reset_password_subject'),
+    `${t('reset_password_subject')} - ${siteName(site)}`,
     `${t('reset_password_email_body')}\n\n${siteUrl}/admin/reset-password/${token}`,
-    site.value('website_title', 'Organization'),
+    siteName(site),
   );
   return answer;
 };

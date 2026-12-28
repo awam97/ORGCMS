@@ -42,7 +42,7 @@ npm run dev
 
 Every organization has its own Vercel project connected to this repository, so each merge to `master` is released on all of their websites. Each project has its own Neon database, Blob store, domain, `SESSION_SECRET`, `SITE_URL` and mail settings. Nothing is shared between them, so never copy these values from one project to another.
 
-- Whatever belongs to one organization (name, logos, colours, texts, contact details, sections shown) is kept in its Settings, not in the code. Until they are filled in, a site shows a placeholder logo, red, and general texts.
+- Whatever belongs to one organization (name, logos, colours, texts, contact details, sections shown) is kept in its Settings, not in the code. Until they are filled in, a site shows a placeholder logo, a neutral blue, and general texts with its own name (`{name}` in `lang/`).
 - Something only one organization wants becomes a setting that is off by default, not a separate copy of the code.
 
 To add a website:

@@ -7,7 +7,7 @@ import type { Flash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
 import { activeSponsors } from '@/lib/public-data';
 import { PATH_HEADER, clientIp } from '@/lib/request';
-import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, getSite, primaryColor, socialLinks as readSocialLinks, type Site } from '@/lib/site';
+import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, defaultCopyright, getSite, primaryColor, siteName, socialLinks as readSocialLinks, type Site } from '@/lib/site';
 import { IMAGE_FALLBACK, hexToRgb, url } from '@/lib/text';
 import { recordVisit } from '@/lib/visits';
 import AdminMenu from './AdminMenu';
@@ -42,7 +42,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
   const showAbout = shown('show_about');
   const showJoin = shown('show_join');
   const socialLinks = readSocialLinks(site);
-  const siteTitle = site.value('website_title', 'Organization Website');
+  const siteTitle = siteName(site);
   const logoUrl = url(site.value('logo_path', DEFAULT_LOGO).trim());
   const whiteLogoUrl = url(site.value('white_logo_path', DEFAULT_WHITE_LOGO).trim());
   const faviconUrl = url(site.value('favicon_path', 'favicon.ico').trim());
@@ -223,7 +223,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
               </div>
             </div>
             <div className="text-center pt-4 mt-5 border-top border-secondary text-secondary small">
-              {site.value('copyright_text', `© ${new Date().getUTCFullYear()} Organization. All rights reserved.`)}
+              {site.value('copyright_text', defaultCopyright(site))}
             </div>
           </div>
         </footer>
@@ -247,7 +247,7 @@ function theme(site: Site) {
     .replace(/^url\((.*)\)$/i, '$1')
     .replace(/^[\s"']+|[\s"']+$/g, '')
     .replaceAll('\\/', '/');
-  const heroUrl = hero || '/assets/images/landing-hero-bg.svg';
+  const heroUrl = hero || defaultHero(primaryColor(site));
   return {
     fontsUrl: `https://fonts.googleapis.com/css2?family=${fontFamily.replaceAll(' ', '+')}:${weights}&family=IBM+Plex+Sans+Arabic:${weights}&family=Poppins:${weights}&display=swap`,
     style: {
@@ -260,4 +260,22 @@ function theme(site: Site) {
       '--landing-hero-bg-position': 'center center',
     } as React.CSSProperties,
   };
+}
+
+/** Background of the page headings until a picture is chosen in Settings, in the organization's colour. */
+function defaultHero(color: string) {
+  return `data:image/svg+xml,${encodeURIComponent(`<svg width="1600" height="600" viewBox="0 0 1600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1600" height="600" fill="#1A1D21"/>
+<path d="M0 120C160 40 320 40 480 120C640 200 800 200 960 120C1120 40 1280 40 1440 120C1520 160 1560 220 1600 280V600H0V120Z" fill="url(#paint0_linear_1_2)" fill-opacity="0.85"/>
+<path d="M0 240C180 180 360 180 540 240C720 300 900 300 1080 240C1260 180 1440 180 1600 240V600H0V240Z" fill="${color}" fill-opacity="0.18"/>
+<circle cx="1320" cy="150" r="140" fill="${color}" fill-opacity="0.12"/>
+<circle cx="240" cy="120" r="90" fill="#FFFFFF" fill-opacity="0.06"/>
+<circle cx="1120" cy="420" r="180" fill="#FFFFFF" fill-opacity="0.04"/>
+<defs>
+<linearGradient id="paint0_linear_1_2" x1="0" y1="0" x2="1600" y2="600" gradientUnits="userSpaceOnUse">
+<stop stop-color="${color}"/>
+<stop offset="1" stop-color="#212529"/>
+</linearGradient>
+</defs>
+</svg>`)}`;
 }

@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { pendingSetup, requireAdmin } from '@/lib/admin/auth';
 import { otpAuthUri } from '@/lib/admin/two-factor';
 import { readFlash } from '@/lib/flash';
-import { getSite } from '@/lib/site';
+import { getSite, siteName } from '@/lib/site';
 import { url } from '@/lib/text';
 import Panel from '@/components/admin/Panel';
 import { PageAlert, t } from '@/components/admin/parts';
@@ -12,7 +12,7 @@ export default async function Page() {
   const [setup, site] = await Promise.all([pendingSetup(admin), getSite()]);
   const setupSecret = setup?.secret;
   const backupCodes = setup?.backupCodes ?? [];
-  const otpauthUri = setup ? otpAuthUri(site.value('website_title', 'Organization'), admin.username, setup.secret) : '';
+  const otpauthUri = setup ? otpAuthUri(siteName(site), admin.username, setup.secret) : '';
   const flash = await readFlash();
   return (
     <Panel title={t('security_settings')}>

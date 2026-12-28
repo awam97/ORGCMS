@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { currentAdmin } from '@/lib/admin/auth';
 import { readFlash } from '@/lib/flash';
-import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, getSite, primaryColor } from '@/lib/site';
+import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, getSite, primaryColor, siteName } from '@/lib/site';
 import { IMAGE_FALLBACK, hexToRgb, url } from '@/lib/text';
 import { FontLinks } from '@/components/admin/AuthPage';
 import { t } from '@/components/admin/parts';
@@ -9,7 +9,7 @@ import { t } from '@/components/admin/parts';
 export default async function Page() {
   if (await currentAdmin()) redirect('/admin');
   const [site, flash] = await Promise.all([getSite(), readFlash()]);
-  const title = site.value('website_title', 'Organization Website');
+  const title = siteName(site);
   const primary = primaryColor(site);
   const colors = {
     '--primary-color': primary,

@@ -85,7 +85,7 @@ export function inlineJson(value: unknown): string {
 /** Runs before the page's images load, so a missing picture always gets its stand-in. */
 export const IMAGE_FALLBACK = `(function(){var done=new WeakSet();document.addEventListener('error',function(event){var image=event.target;if(image instanceof HTMLImageElement&&image.dataset.fallback&&!done.has(image)){done.add(image);image.src=image.dataset.fallback;}},true);})();`;
 
-/** "#e81a38" as "232, 26, 56". */
+/** "#0d6efd" as "13, 110, 253". */
 export function hexToRgb(hex: string): string {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) || 0).join(', ');
 }
