@@ -24,6 +24,7 @@ export default async function Page() {
                     {day(item.created_at) || '-'}
                   </span>
                 }
+                topRight={item.status === 'draft' ? <span className="badge rounded-pill px-3 bg-warning text-dark">{t('draft')}</span> : undefined}
               >
                 <h5 className="card-title fw-bold mb-3">{item.title ?? ''}</h5>
                 <p className="text-muted small mb-4">{wordLimiter(stripTags(item.content ?? ''), 20)}</p>
