@@ -1,0 +1,4 @@
+import {getPool} from './db';
+export type SiteSettings=Record<string,string>;
+export async function readSettings():Promise<SiteSettings>{const db=getPool();if(!db)return{};const [rows]=await db.query('SELECT `key`,`value` FROM settings');return Object.fromEntries((rows as {key:string;value:string}[]).map(r=>[r.key,r.value]));}
+export async function saveSettings(values:SiteSettings){const db=getPool();if(!db)throw new Error('Database is not configured');const connection=await db.getConnection();try{await connection.beginTransaction();for(const [key,value] of Object.entries(values)){await connection.execute('INSERT INTO settings (`key`,`value`,`group`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)',[key,value,'general']);}await connection.commit();}catch(e){await connection.rollback();throw e;}finally{connection.release();}}
