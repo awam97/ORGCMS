@@ -135,12 +135,13 @@ const news = saveContent({
   subject: 'news',
   savedMessage: 'news_updated',
   slugFrom: 'title',
-  logged: ['slug'],
+  logged: ['slug', 'status'],
   async read(form) {
     const title = form.text('title_ar');
     const content = richField(form, 'content_ar');
-    const valid = isText(title, 3, 180) && isText(content, 10) && ['published', 'draft'].includes(form.text('status'));
-    return valid ? { values: {}, arabic: { title, content } } : null;
+    const status = form.text('status');
+    const valid = isText(title, 3, 180) && isText(content, 10) && ['published', 'draft'].includes(status);
+    return valid ? { values: { status }, arabic: { title, content } } : null;
   },
 });
 
