@@ -109,12 +109,7 @@ const sendResetLink: AuthAction = async (request, form) => {
     created_at: sqlNow(),
   });
   const site = await getSite();
-  await sendMail(
-    user.email,
-    t('reset_password_subject'),
-    `${t('reset_password_email_body')}\n\n${siteUrl}/admin/reset-password/${token}`,
-    site.value('website_title', 'Organization'),
-  );
+  await sendMail(site, user.email, t('reset_password_subject'), `${t('reset_password_email_body')}\n\n${siteUrl}/admin/reset-password/${token}`);
   return answer;
 };
 

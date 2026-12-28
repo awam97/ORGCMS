@@ -11,7 +11,7 @@ export type Site = {
 /** Settings are read once per request and shared by the layout and the page. */
 export const getSite = cache(async (): Promise<Site> => {
   const pool = getPool();
-  const rows = pool ? await query(pool, 'SELECT "key", "value", "group" FROM settings ORDER BY id') : [];
+  const rows = pool ? await query(pool, `SELECT "key", "value", "group" FROM settings WHERE "key" <> 'mail_password' ORDER BY id`) : [];
   const values = new Map<string, string>();
   const groups = new Map<string, Record<string, string>>();
   for (const row of rows) {

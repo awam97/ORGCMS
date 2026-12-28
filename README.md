@@ -46,7 +46,7 @@ Copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:mi
 
 - `DATABASE_URL` and `SESSION_SECRET` are required. Without a `SESSION_SECRET` of at least 32 characters nobody can sign in.
 - `BLOB_READ_WRITE_TOKEN` (a Vercel Blob store) is required to upload files. Vercel accepts requests up to about 4.5 MB, so larger files need another host.
-- `SITE_URL`, `SMTP_*` and `MAIL_FROM` are needed for password reset messages.
+- `SITE_URL` is needed for password reset messages. The mail server is entered in the control panel, under Settings, Email. Its password is stored encrypted with `SESSION_SECRET`, so type it again after changing that secret.
 
 Failed sign-ins are counted in the memory of each server instance: five within 15 minutes lock that username and address.
 

@@ -79,6 +79,12 @@ export const SETTINGS: Record<string, Record<string, Check>> = {
     news_limit: limit,
     homepage_order: (value) => value === '' || value.split(',').sort().join(',') === HOME_SECTIONS,
   },
+  mail: {
+    mail_host: (value) => value === '' || (value.length <= 255 && /^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(value)),
+    mail_port: (value) => isOptionalInteger(value, 1, 65535),
+    mail_user: (value) => value === '' || (isText(value, 1, 255) && !/[\s<>]/.test(value)),
+    mail_from: (value) => value === '' || isEmail(value, 255),
+  },
   seo: { meta_description: upTo(255), meta_keywords: upTo(255) },
 };
 
