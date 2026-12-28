@@ -1,2 +1,0 @@
-import {getPool} from './db';
-export async function dashboardStats(){const db=getPool();if(!db)return{projects:0,news:0,events:0,team:0};const [rows]=await db.query(`SELECT (SELECT COUNT(*) FROM projects) projects,(SELECT COUNT(*) FROM news) news,(SELECT COUNT(*) FROM events) events,(SELECT COUNT(*) FROM team) team`);return (rows as {projects:number;news:number;events:number;team:number}[])[0]??{projects:0,news:0,events:0,team:0};}

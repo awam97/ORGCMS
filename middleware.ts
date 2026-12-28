@@ -6,20 +6,20 @@ import { SESSION_COOKIE, verifyToken } from '@/lib/session';
 /** Forms post to the page's own address, as on the original site. */
 const FORM_HANDLERS: Record<string, string> = { '/contact': '/api/forms/contact', '/join': '/api/forms/join' };
 
-/** API routes that work without signing in. Every other one belongs to the control panel. */
-const PUBLIC_API = /^\/api\/(auth|forms)\//;
+/** Control panel pages that open without signing in. The two-factor page checks its own cookie. */
+const SIGN_IN_PAGES = /^\/admin\/(login(\/2fa|\/forgot-password)?|reset-password\/[^/]+)$/;
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname === '/api' || pathname.startsWith('/api/')) {
-    if (PUBLIC_API.test(pathname) || (await verifyToken('session', request.cookies.get(SESSION_COOKIE)?.value))) return NextResponse.next();
-    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
-  }
+  // API routes check who is asking themselves: the actions read the account from the database.
+  if (pathname.startsWith('/api/')) return NextResponse.next();
 
-  if (pathname.startsWith('/admin')) {
-    if (pathname === '/admin/login' || (await verifyToken('session', request.cookies.get(SESSION_COOKIE)?.value))) return NextResponse.next();
-    return NextResponse.redirect(new URL('/admin/login', request.url));
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (request.method === 'POST') return NextResponse.rewrite(new URL(`/api${pathname}`, request.url));
+    if (!SIGN_IN_PAGES.test(pathname) && !(await verifyToken('session', request.cookies.get(SESSION_COOKIE)?.value))) {
+      return NextResponse.redirect(new URL('/admin/login', request.url));
+    }
   }
 
   if (request.method === 'POST' && FORM_HANDLERS[pathname]) {

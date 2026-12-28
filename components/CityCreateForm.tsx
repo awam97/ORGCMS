@@ -1,4 +1,0 @@
-'use client';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-export default function CityCreateForm(){const router=useRouter();const [name,setName]=useState('');const [message,setMessage]=useState('');async function submit(e:React.FormEvent){e.preventDefault();const r=await fetch('/api/cities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});const data=await r.json().catch(()=>({}));if(!r.ok){setMessage(data.error||'تعذر حفظ المدينة');return;}setName('');setMessage('تمت إضافة المدينة');router.refresh();}return <form className="form inline-form" onSubmit={submit}><label>اسم المدينة<input value={name} onChange={e=>setName(e.target.value)} required /></label><button type="submit">إضافة مدينة</button>{message&&<span className="muted">{message}</span>}</form>}

@@ -1,18 +1,17 @@
 import { Fragment, type ReactNode } from 'react';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
+import { currentAdmin } from '@/lib/admin/auth';
 import type { Flash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
 import { activeSponsors } from '@/lib/public-data';
 import { PATH_HEADER, clientIp } from '@/lib/request';
 import { getSite, socialLinks as readSocialLinks, type Site } from '@/lib/site';
-import { url } from '@/lib/text';
+import { IMAGE_FALLBACK, url } from '@/lib/text';
 import { recordVisit } from '@/lib/visits';
+import AdminMenu from './AdminMenu';
 
 const FONTS = ['Poppins', 'IBM Plex Sans Arabic', 'Roboto', 'Open Sans', 'Montserrat', 'Inter', 'Lato', 'Oswald', 'Playfair Display', 'Noto Sans Arabic', 'Cairo', 'Tajawal'];
-
-/** Runs before the page's images load, so a missing picture always gets its stand-in. */
-const IMAGE_FALLBACK = `(function(){var done=new WeakSet();document.addEventListener('error',function(event){var image=event.target;if(image instanceof HTMLImageElement&&image.dataset.fallback&&!done.has(image)){done.add(image);image.src=image.dataset.fallback;}},true);})();`;
 
 type Props = {
   title: string;
@@ -25,7 +24,7 @@ type Props = {
 
 /** The shared page frame: head, top bar, menu, sponsors and footer. */
 export default async function Frontend({ title, children, flash: footerFlash = {}, scripts }: Props) {
-  const [locale, site, sponsors, requestHeaders] = await Promise.all([getLocale(), getSite(), activeSponsors(), headers()]);
+  const [locale, site, sponsors, requestHeaders, admin] = await Promise.all([getLocale(), getSite(), activeSponsors(), headers(), currentAdmin()]);
   const t = translator(locale);
 
   const path = requestHeaders.get(PATH_HEADER);
@@ -75,7 +74,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
               {socialLinks.facebook ? (<a href={socialLinks.facebook} target="_blank" rel="noopener" className="text-white me-3 text-decoration-none"><i className="bi bi-facebook"></i></a>) : null}{" "}
               {socialLinks.twitter ? (<a href={socialLinks.twitter} target="_blank" rel="noopener" className="text-white me-3 text-decoration-none"><i className="bi bi-twitter-x"></i></a>) : null}{" "}
               {socialLinks.linkedin ? (<a href={socialLinks.linkedin} target="_blank" rel="noopener" className="text-white me-4 text-decoration-none"><i className="bi bi-linkedin"></i></a>) : null}
-              <a href="/admin/login" className="text-white text-decoration-none small border-start ps-4"><i className="bi bi-person-lock me-1"></i>{` ${t('login')}`}</a>
+              {admin ? <AdminMenu admin={admin} t={t} /> : (<a href="/admin/login" className="text-white text-decoration-none small border-start ps-4"><i className="bi bi-person-lock me-1"></i>{` ${t('login')}`}</a>)}
             </div>
           </div>
         </div>

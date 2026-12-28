@@ -1,3 +1,0 @@
-import {getPool} from './db';
-import {cookies} from 'next/headers';
-export async function listSliders(){const db=getPool();if(!db)return[];const locale=(await cookies()).get('orgcms_locale')?.value==='en'?'en':'ar';const [rows]=await db.query(`SELECT s.id,s.image,s.link,s.sort_order,COALESCE(active.title,ar.title,'') title,COALESCE(active.subtitle,ar.subtitle,'') subtitle FROM sliders s LEFT JOIN slider_translations active ON active.slider_id=s.id AND active.locale=? LEFT JOIN slider_translations ar ON ar.slider_id=s.id AND ar.locale='ar' ORDER BY s.sort_order,s.id`,[locale]);return rows as {id:number;image:string;link:string|null;sort_order:number;title:string;subtitle:string}[];}
