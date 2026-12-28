@@ -1,0 +1,1 @@
+export default function TeamAdmin(){return <section><div className="toolbar"><div><h1>إدارة الفريق</h1><p className="muted">أعضاء الفريق والقيادة</p></div><button>إضافة عضو</button></div><div className="grid"><div className="card"><h3>لا يوجد أعضاء</h3><p className="muted">أضف أعضاء الفريق لعرضهم على الموقع.</p></div></div></section>}

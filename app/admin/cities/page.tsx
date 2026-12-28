@@ -1,0 +1,1 @@
+export default function CitiesAdmin(){return <section><div className="toolbar"><h1>المدن</h1><button>إضافة مدينة</button></div><div className="card"><p className="muted">إدارة المدن المتاحة في نماذج التسجيل.</p></div></section>}

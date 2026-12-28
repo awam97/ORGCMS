@@ -1,0 +1,1 @@
+export default function Visits(){return <section><h1>الزيارات</h1><div className="grid"><div className="card"><p className="muted">زيارات اليوم</p><h2>0</h2></div><div className="card"><p className="muted">إجمالي الزيارات</p><h2>0</h2></div></div></section>}

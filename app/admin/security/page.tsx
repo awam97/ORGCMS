@@ -1,0 +1,1 @@
+export default function Security(){return <section><h1>الأمان</h1><div className="card"><h3>المصادقة الثنائية</h3><p className="muted">إعدادات حماية حساب المشرف.</p><button>إعداد المصادقة الثنائية</button></div></section>}

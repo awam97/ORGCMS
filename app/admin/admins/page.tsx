@@ -1,0 +1,1 @@
+export default function Admins(){return <section><div className="toolbar"><h1>المشرفون</h1><button>إضافة مشرف</button></div><div className="card"><p className="muted">إدارة حسابات المشرفين والصلاحيات.</p></div></section>}

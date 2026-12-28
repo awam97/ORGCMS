@@ -1,0 +1,1 @@
+export default function NewsletterAdmin(){return <section><h1>المشتركون في النشرة</h1><p className="muted">إدارة قائمة البريد الإلكتروني.</p><div className="card"><p>لا يوجد مشتركون بعد.</p></div></section>}

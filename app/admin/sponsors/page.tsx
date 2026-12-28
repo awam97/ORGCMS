@@ -1,0 +1,1 @@
+export default function SponsorsAdmin(){return <section><div className="toolbar"><div><h1>الرعاة والشركاء</h1><p className="muted">إدارة شعارات وبيانات الرعاة</p></div><button>إضافة راعٍ</button></div><div className="card"><p className="muted">لا توجد بيانات للرعاة بعد.</p></div></section>}

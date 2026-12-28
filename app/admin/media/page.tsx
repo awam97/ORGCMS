@@ -1,0 +1,1 @@
+export default function MediaAdmin(){return <section><div className="toolbar"><div><h1>مكتبة الوسائط</h1><p className="muted">إدارة الصور والملفات المستخدمة في الموقع</p></div><button>رفع ملف</button></div><div className="card"><p className="muted">لم يتم رفع ملفات بعد.</p></div></section>}

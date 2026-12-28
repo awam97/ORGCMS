@@ -1,0 +1,1 @@
+export default function EventsAdmin(){return <section><div className="toolbar"><div><h1>إدارة الفعاليات</h1><p className="muted">الفعاليات والتسجيلات</p></div><button>إضافة فعالية</button></div><div className="card"><h2>لا توجد فعاليات مضافة</h2><p className="muted">ابدأ بإضافة فعالية جديدة.</p></div></section>}

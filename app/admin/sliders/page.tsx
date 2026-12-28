@@ -1,0 +1,1 @@
+export default function SlidersAdmin(){return <section><div className="toolbar"><h1>السلايدر</h1><button>إضافة شريحة</button></div><div className="card"><p className="muted">إدارة صور ومحتوى الواجهة الرئيسية.</p></div></section>}

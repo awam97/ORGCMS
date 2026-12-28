@@ -1,0 +1,1 @@
+export default function MessagesAdmin(){return <section><h1>الرسائل والطلبات</h1><p className="muted">رسائل التواصل وطلبات الانضمام.</p><div className="card"><p>لا توجد رسائل جديدة.</p></div></section>}
