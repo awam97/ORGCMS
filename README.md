@@ -29,4 +29,8 @@ npm run dev
 
 ## Database
 
-Copy `.env.example` to `.env.local` and point the MySQL variables at the existing CodeIgniter database. The Next.js project uses the same `projects` and `project_translations` tables and will show an empty state when the database is not configured.
+Copy `.env.example` to `.env.local` and point the MySQL variables at the existing CodeIgniter database. The Next.js project uses the same schema and shows an empty state when the database is not configured.
+
+For Vercel, configure the same variables in the Production environment. Add `BLOB_READ_WRITE_TOKEN` from a Vercel Blob store to enable persistent production media uploads; without it, uploads use the local filesystem and will not persist across serverless instances. `ADMIN_EMAIL` and `ADMIN_PASSWORD` provide the emergency fallback login when no database administrator account is available.
+
+After changing production variables, redeploy the `master` branch and verify the deployment build before testing uploads or authentication.
