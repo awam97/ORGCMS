@@ -1,1 +1,2 @@
-export default function CitiesAdmin(){return <section><div className="toolbar"><h1>المدن</h1><button>إضافة مدينة</button></div><div className="card"><p className="muted">إدارة المدن المتاحة في نماذج التسجيل.</p></div></section>}
+import {listCities} from '@/lib/admin-data';
+export default async function CitiesAdmin(){const rows=await listCities();return <section><div className="toolbar"><h1>المدن</h1><button>إضافة مدينة</button></div><table><thead><tr><th>المدينة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>{rows.length?rows.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.is_active?'نشطة':'غير نشطة'}</td><td><button>تعديل</button></td></tr>):<tr><td colSpan={3}>لا توجد مدن.</td></tr>}</tbody></table></section>}
