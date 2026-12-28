@@ -1,0 +1,2 @@
+import {getPool} from './db';
+export async function listSliders(){const db=getPool();if(!db)return[];const [rows]=await db.query(`SELECT s.id,s.image,s.link,s.sort_order,COALESCE(t.title,'') title,COALESCE(t.subtitle,'') subtitle FROM sliders s LEFT JOIN slider_translations t ON t.slider_id=s.id AND t.locale='ar' ORDER BY s.sort_order,s.id`);return rows as {id:number;image:string;link:string|null;sort_order:number;title:string;subtitle:string}[];}

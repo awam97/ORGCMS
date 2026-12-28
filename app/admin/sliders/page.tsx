@@ -1,1 +1,4 @@
-export default function SlidersAdmin(){return <section><div className="toolbar"><h1>السلايدر</h1><button>إضافة شريحة</button></div><div className="card"><p className="muted">إدارة صور ومحتوى الواجهة الرئيسية.</p></div></section>}
+import {listSliders} from '@/lib/sliders';
+import AdminDeleteButton from '@/components/AdminDeleteButton';
+import SliderCreateForm from '@/components/SliderCreateForm';
+export default async function SlidersAdmin(){const rows=await listSliders();return <section><div className="toolbar"><h1>السلايدر</h1></div><SliderCreateForm/><table><thead><tr><th>الصورة</th><th>العنوان</th><th>الرابط</th><th>إجراءات</th></tr></thead><tbody>{rows.length?rows.map(r=><tr key={r.id}><td>{r.image}</td><td>{r.title}</td><td>{r.link||'—'}</td><td><AdminDeleteButton endpoint={`/api/sliders/${r.id}`} /></td></tr>):<tr><td colSpan={4}>لا توجد شرائح.</td></tr>}</tbody></table></section>}
