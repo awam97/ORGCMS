@@ -1,0 +1,2 @@
+import Link from 'next/link';import {getNews} from '@/lib/content';
+export default async function NewsDetail({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const item=await getNews(slug);if(!item)return <section className="section"><h1>الخبر غير موجود</h1><Link href="/news">العودة للأخبار</Link></section>;return <article className="section narrow"><Link href="/news">← الأخبار</Link><p className="eyebrow">أخبار المنظمة</p><h1>{item.title}</h1><p className="muted">{item.created_at||''}</p><div className="card"><p>{item.content||''}</p></div></article>}
