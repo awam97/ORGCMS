@@ -18,7 +18,10 @@ Rebuild the original CMS completely in Next.js, including the public website and
 
 ## Current status
 
-The initial Next.js foundation is available with an Arabic RTL admin shell, dashboard, project screens, and settings screen. The remaining work is the complete feature and data migration described above.
+- **Public website**: ported from the original views, with the same markup, texts, addresses and forms, in Arabic and English.
+- **Control panel**: still the earlier foundation. It will be replaced by a port of the original screens.
+
+The website reads the same MySQL tables as the CodeIgniter project. Pictures are served from `public/uploads`, which is not part of this repository; copy the original project's `public/uploads` folder there.
 
 ## Development
 
@@ -31,6 +34,6 @@ npm run dev
 
 Copy `.env.example` to `.env.local` and point the MySQL variables at the existing CodeIgniter database. The Next.js project uses the same schema and shows an empty state when the database is not configured.
 
-For Vercel, configure the same variables in the Production environment. Add `BLOB_READ_WRITE_TOKEN` from a Vercel Blob store to enable persistent production media uploads; without it, uploads use the local filesystem and will not persist across serverless instances. `ADMIN_EMAIL` and `ADMIN_PASSWORD` provide the emergency fallback login when no database administrator account is available.
+For Vercel, configure the same variables in the Production environment. Add `BLOB_READ_WRITE_TOKEN` from a Vercel Blob store to enable persistent production media uploads; without it, uploads use the local filesystem and will not persist across serverless instances. `SESSION_SECRET` (at least 32 random characters) is required to sign in to the control panel. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are an optional emergency login; leave them empty to turn it off.
 
 After changing production variables, redeploy the `master` branch and verify the deployment build before testing uploads or authentication.
