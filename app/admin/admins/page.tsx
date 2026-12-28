@@ -7,7 +7,7 @@ import Panel from '@/components/admin/Panel';
 import { PageAlert, t } from '@/components/admin/parts';
 
 export default async function Page() {
-  const admins = await rows("SELECT * FROM users WHERE role = 'admin' ORDER BY created_at DESC NULLS LAST, id");
+  const admins = await rows("SELECT * FROM users WHERE role = 'admin' ORDER BY created_at DESC, id");
   const flash = await readFlash();
   return (
     <Panel title={t('manage_admins')}>

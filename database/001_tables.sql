@@ -1,4 +1,4 @@
--- Tables of the original website's database, for PostgreSQL. Run once on an empty database.
+-- Tables of the original website's database, for PostgreSQL.
 -- citext compares without regard to upper and lower case, as the original MySQL database did.
 CREATE EXTENSION IF NOT EXISTS citext;
 

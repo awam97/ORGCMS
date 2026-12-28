@@ -29,7 +29,7 @@ Where the control panel differs from the original on purpose:
 - The whole text is translated to English, not only its first sentence.
 - The Installer and the unlinked newsletter list are not included.
 
-The website uses the same tables as the CodeIgniter project, in PostgreSQL instead of MySQL (`database/schema.sql`). The original project's pictures are in `public/uploads`; pictures uploaded on the original site later have to be copied there.
+The website uses the same tables as the CodeIgniter project, in PostgreSQL instead of MySQL (`database/`). The original project's pictures are in `public/uploads`; pictures uploaded on the original site later have to be copied there.
 
 ## Development
 
@@ -40,7 +40,7 @@ npm run dev
 
 ## Database
 
-Create the tables with `psql "$DATABASE_URL" -f database/schema.sql`, then copy `.env.example` to `.env.local` and set `DATABASE_URL`. The website shows an empty state when the database is not configured.
+Copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate`. It runs the files in `database/` that this database has not had yet, in order, and notes them in the `schema_migrations` table. Put every later change to the tables in a new numbered file, and run the command on each database. The website shows an empty state when the database is not configured.
 
 `.env.example` explains every variable. On Vercel, set them in the Production environment:
 
@@ -49,5 +49,7 @@ Create the tables with `psql "$DATABASE_URL" -f database/schema.sql`, then copy 
 - `SITE_URL`, `SMTP_*` and `MAIL_FROM` are needed for password reset messages.
 
 Failed sign-ins are counted in the memory of each server instance: five within 15 minutes lock that username and address.
+
+The server functions run in Frankfurt (`vercel.json`), next to the Neon database. If the database moves to another region, change it there too.
 
 After changing production variables, redeploy the `master` branch.
