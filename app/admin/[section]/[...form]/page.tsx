@@ -41,7 +41,7 @@ export default async function FormPage({ params, searchParams }: Props) {
   const section = Object.hasOwn(SECTIONS, name) ? SECTIONS[name] : undefined;
   const [action, id, extra] = form;
   const isNew = action === 'new' && id === undefined;
-  if (!section || extra !== undefined || !(isNew || (action === 'edit' && /^\d+$/.test(id ?? '')))) notFound();
+  if (!section || extra !== undefined || !(isNew || (action === 'edit' && /^\d{1,10}$/.test(id ?? '')))) notFound();
 
   const record = isNew ? null : await find(section.table ?? name, Number(id));
   if (!isNew && (!record || (name === 'admins' && record.role !== 'admin'))) return redirectNotFound(name, section.missing);

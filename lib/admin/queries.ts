@@ -47,7 +47,7 @@ export async function dashboard() {
   const [totals, recentUsers, recentNews, recentProjects, recentEvents] = await Promise.all([
     first(`SELECT (SELECT COUNT(*) FROM news) AS news, (SELECT COUNT(*) FROM projects) AS projects, (SELECT COUNT(*) FROM events) AS events,
       (SELECT COUNT(*) FROM team) AS team, (SELECT COUNT(DISTINCT ip_address) FROM site_visits) AS visitors, (SELECT SUM(visit_count) FROM site_visits) AS visits`),
-    rows("SELECT * FROM users WHERE role = 'admin' ORDER BY created_at DESC LIMIT 5"),
+    rows("SELECT * FROM users WHERE role = 'admin' ORDER BY created_at DESC NULLS LAST, id LIMIT 5"),
     listTranslated('news', 5),
     listTranslated('projects', 5),
     listTranslated('events', 5),
@@ -63,5 +63,5 @@ export function visitsByAddress(): Promise<Row[]> {
     FROM site_visits v
     LEFT JOIN (SELECT ip_address, MAX(id) AS id FROM site_visit_logs GROUP BY ip_address) latest ON latest.ip_address = v.ip_address
     LEFT JOIN site_visit_logs l ON l.id = latest.id
-    ORDER BY v.last_seen_at DESC`);
+    ORDER BY v.last_seen_at DESC NULLS LAST, v.id`);
 }

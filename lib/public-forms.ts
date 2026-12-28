@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { getPool } from './db';
+import { getPool, query } from './db';
 import { redirectWithFlash } from './flash';
 import { getLocale, translator, type Translate } from './i18n';
 import { activeCityName } from './public-data';
@@ -38,10 +38,7 @@ async function insert(table: string, row: Record<string, string | number | null>
   const pool = getPool();
   if (!pool) throw new Error('Database is not configured');
   const columns = Object.keys(row);
-  await pool.execute(
-    `INSERT INTO ${table} (${columns.map((column) => `\`${column}\``).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
-    Object.values(row),
-  );
+  await query(pool, `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`, Object.values(row));
 }
 
 const forbidden = () => new Response('Forbidden', { status: 403 });

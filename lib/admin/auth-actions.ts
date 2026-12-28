@@ -7,7 +7,7 @@ import { PENDING_COOKIE, PENDING_SECONDS, SESSION_COOKIE, SESSION_SECONDS, SETUP
 import { getSite } from '../site';
 import { auditor } from './audit';
 import { currentAdmin, pendingAdmin, tokenSubject } from './auth';
-import { first, insert, pool, update, type Row } from './db';
+import { first, insert, rows, update, type Row } from './db';
 import { previousPage, type Form } from './form';
 import { sendMail } from './mail';
 import { hashPassword, verifyPassword } from './passwords';
@@ -128,7 +128,7 @@ const resetPassword: AuthAction = async (request, form) => {
   const user = reset && (await first("SELECT * FROM users WHERE email = ? AND role = 'admin'", [reset.email]));
   if (!reset || !user) return invalid();
   await update('users', user.id, { password: await hashPassword(password), updated_at: sqlNow() });
-  await pool().query('UPDATE password_resets SET used_at = ? WHERE email = ? AND used_at IS NULL', [sqlNow(), user.email]);
+  await rows('UPDATE password_resets SET used_at = ? WHERE email = ? AND used_at IS NULL', [sqlNow(), user.email]);
   await auditor(request, null)('password_reset', 'admin', user.id, { email: user.email });
   return redirectWithFlash('/admin/login', { success: t('reset_password_success') });
 };

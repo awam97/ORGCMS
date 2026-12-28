@@ -1,6 +1,5 @@
 import { cache } from 'react';
-import type { RowDataPacket } from 'mysql2';
-import { getPool } from './db';
+import { getPool, query } from './db';
 
 export type Site = {
   /** A setting by key, whatever its group. */
@@ -12,9 +11,7 @@ export type Site = {
 /** Settings are read once per request and shared by the layout and the page. */
 export const getSite = cache(async (): Promise<Site> => {
   const pool = getPool();
-  const rows = pool
-    ? (await pool.query<RowDataPacket[]>('SELECT `key`, `value`, `group` FROM settings ORDER BY id'))[0]
-    : [];
+  const rows = pool ? await query(pool, 'SELECT "key", "value", "group" FROM settings ORDER BY id') : [];
   const values = new Map<string, string>();
   const groups = new Map<string, Record<string, string>>();
   for (const row of rows) {
