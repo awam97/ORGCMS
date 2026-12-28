@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { currentAdmin } from '@/lib/admin/auth';
 import type { Flash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
@@ -230,6 +231,8 @@ export default async function Frontend({ title, children, flash: footerFlash = {
         <script src="/assets/js/main.js" />
         <script src="/assets/js/page-ready.js" />
         {scripts}
+        {/* Speed measurements only exist on Vercel; elsewhere the script would be missing. */}
+        {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>
     </>
   );
