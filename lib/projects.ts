@@ -21,3 +21,4 @@ export async function createProject(input: {title:string;description?:string;sta
     return result.insertId;
   } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
 }
+export async function getProject(id:string){const db=getPool();if(!db)return null;const [rows]=await db.query(`SELECT p.id,p.slug,p.image,p.status,p.allow_enrollment,p.category,p.location,p.start_date,COALESCE(t.title,p.slug) title,t.description FROM projects p LEFT JOIN project_translations t ON t.project_id=p.id AND t.locale='ar' WHERE p.id=? LIMIT 1`,[id]);return (rows as Project[])[0]??null;}
