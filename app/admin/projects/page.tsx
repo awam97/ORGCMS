@@ -1,0 +1,3 @@
+import Link from 'next/link';
+const projects=[{id:1,title:'تمكين الشباب',status:'قيد التنفيذ',date:''},{id:2,title:'مبادرة المجتمع',status:'مكتمل',date:'2026-03-10'}];
+export default function Projects(){return <><div className="toolbar"><div><h1>المشاريع</h1><p className="muted">إدارة مشاريع المنظمة</p></div><Link className="button" href="/admin/projects/new">إضافة مشروع</Link></div><table><thead><tr><th>العنوان</th><th>الحالة</th><th>تاريخ البداية</th><th>إجراء</th></tr></thead><tbody>{projects.map(p=><tr key={p.id}><td>{p.title}</td><td>{p.status}</td><td>{p.date||'غير محدد'}</td><td><Link href={`/admin/projects/${p.id}`}>تعديل</Link></td></tr>)}</tbody></table></>}
