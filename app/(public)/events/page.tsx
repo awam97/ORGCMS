@@ -2,17 +2,18 @@ import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { eventPath } from '@/lib/event-calendar';
 import { getLocale, translator } from '@/lib/i18n';
+import { picture } from '@/lib/pictures';
 import { listEvents } from '@/lib/public-data';
 import { inlineJson, shortDate, upload, url } from '@/lib/text';
 
-export default async function EventsPage() {
-  const locale = await getLocale();
+export default async function EventsPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const events = await listEvents(locale);
   const calendar = { locale, events: events.map((e) => ({ title: e.title ?? '', start: e.event_date, url: eventPath(e) })) };
 
   return (
-    <Frontend title={t('events')} scripts={<>
+    <Frontend locale={locale} title={t('events')} scripts={<>
       <script src="/assets/vendor/fullcalendar/index.global.min.js" />
       <script id="event-calendar-data" type="application/json" dangerouslySetInnerHTML={{ __html: inlineJson(calendar) }} />
       <script src="/assets/js/event-calendar.js" />
@@ -61,7 +62,7 @@ export default async function EventsPage() {
                     <div className="row g-0 align-items-center">
                       <div className="col-4">
                         <div className="img-aspect-ratio" style={{ '--aspect-ratio': '1/1' } as React.CSSProperties}>
-                          <img src={upload('events', e.image)} alt={e.title ?? ''} data-fallback="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&auto=format&fit=crop" />
+                          <img src={picture(upload('events', e.image), 384)} loading="lazy" alt={e.title ?? ''} data-fallback="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&auto=format&fit=crop" />
                         </div>
                       </div>
                       <div className="col-8">

@@ -1,12 +1,13 @@
 import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
+import { pictureSizes } from '@/lib/pictures';
 import { listNews, listProjects, listSliders } from '@/lib/public-data';
 import { getSite, withName } from '@/lib/site';
 import { Lines, numberFormat, shortDate, stripTags, upload, wordLimiter } from '@/lib/text';
 
-export default async function HomePage() {
-  const locale = await getLocale();
+export default async function HomePage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const site = await getSite();
   const shown = (key: string) => site.value(key, '1') !== '0';
@@ -42,7 +43,7 @@ export default async function HomePage() {
   const order = sectionOrder(site.value('homepage_order'));
 
   return (
-    <Frontend title="Home">
+    <Frontend locale={locale} title="Home">
       <div id="homepage-sections" className="homepage-sections">
         {sliders.length > 0 ? (<>
           <section id="home-hero" style={{ order: order('hero') }}>
@@ -55,7 +56,7 @@ export default async function HomePage() {
               <div className="carousel-inner">
                 {sliders.map((slider, i) => (<Fragment key={i}>
                   <div className={`carousel-item ${i === 0 ? 'active' : ''}`}>
-                    <img src={upload('sliders', slider.image)} className="d-block w-100 skeleton-img hero-img" alt="..." style={{ objectPosition: (slider.image_focus_x ?? 50) + '% ' + (slider.image_focus_y ?? 50) + '%' }} data-fallback="https://images.unsplash.com/photo-1526976663186-5915d42fd22a?q=80&w=1200&auto=format&fit=crop" />
+                    <img {...pictureSizes(upload('sliders', slider.image), 1920, 'max(100vw, 150vh)')} fetchPriority={i === 0 ? 'high' : 'low'} className="d-block w-100 skeleton-img hero-img" alt="..." style={{ objectPosition: (slider.image_focus_x ?? 50) + '% ' + (slider.image_focus_y ?? 50) + '%' }} data-fallback="https://images.unsplash.com/photo-1526976663186-5915d42fd22a?q=80&w=1200&auto=format&fit=crop" />
                     <div className="hero-overlay"></div>
                     <div className="position-absolute top-50 start-50 translate-middle text-center text-white w-100 hero-content px-3">
                       <h1 className="display-3 fw-bold mb-3">{slider.title ?? withName(t('welcome'), site, locale)}</h1>
@@ -146,7 +147,7 @@ export default async function HomePage() {
                   <div className="col-lg-4 col-md-6">
                     <div className="grid-card hover-lift h-100 border-0 shadow-sm overflow-hidden bg-white">
                       <div className="img-aspect-ratio position-relative">
-                        <img src={upload('projects', p.image)} className="skeleton w-100 h-100 object-fit-cover" alt={p.title ?? ''} data-fallback="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop" />
+                        <img {...pictureSizes(upload('projects', p.image), 1200, projectsLayout === 'list' ? '100vw' : '(min-width: 992px) 440px, (min-width: 768px) 50vw, 100vw')} loading="lazy" className="skeleton w-100 h-100 object-fit-cover" alt={p.title ?? ''} data-fallback="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop" />
                         <div className="position-absolute top-0 start-0 m-3">
                           <span className="badge glass-badge rounded-pill px-3 py-2 shadow-sm">
                             {` ${t(p.status || 'ongoing')} `}
@@ -235,7 +236,7 @@ export default async function HomePage() {
                     <div className="col-lg-4 col-md-6">
                       <div className="grid-card hover-lift h-100 bg-white border-0 shadow-sm overflow-hidden">
                         <div className="img-aspect-ratio position-relative">
-                          <img src={upload('news', n.image)} className="skeleton w-100 h-100 object-fit-cover" alt={n.title ?? ''} data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=600&auto=format&fit=crop" />
+                          <img {...pictureSizes(upload('news', n.image), 1200, newsLayout === 'list' ? '100vw' : '(min-width: 992px) 440px, (min-width: 768px) 50vw, 100vw')} loading="lazy" className="skeleton w-100 h-100 object-fit-cover" alt={n.title ?? ''} data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=600&auto=format&fit=crop" />
                           <div className="position-absolute bottom-0 start-0 m-3">
                             <div className="glass-badge px-3 py-1 rounded-pill small shadow-sm text-white">
                               <i className="bi bi-calendar3 me-1"></i>

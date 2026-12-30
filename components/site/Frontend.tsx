@@ -4,7 +4,8 @@ import { after } from 'next/server';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { currentAdmin } from '@/lib/admin/auth';
 import type { Flash } from '@/lib/flash';
-import { getLocale, translator } from '@/lib/i18n';
+import { translator, type Locale } from '@/lib/i18n';
+import { picture } from '@/lib/pictures';
 import { activeSponsors } from '@/lib/public-data';
 import { PATH_HEADER, clientIp } from '@/lib/request';
 import { DEFAULT_LOGO, DEFAULT_SECONDARY_COLOR, DEFAULT_WHITE_LOGO, defaultCopyright, getSite, primaryColor, siteName, socialLinks as readSocialLinks, type Site } from '@/lib/site';
@@ -15,6 +16,7 @@ import AdminMenu from './AdminMenu';
 const FONTS = ['Poppins', 'IBM Plex Sans Arabic', 'Roboto', 'Open Sans', 'Montserrat', 'Inter', 'Lato', 'Oswald', 'Playfair Display', 'Noto Sans Arabic', 'Cairo', 'Tajawal'];
 
 type Props = {
+  locale: Locale;
   title: string;
   children: ReactNode;
   /** Message from the last form, repeated in the footer as on the original site. */
@@ -24,10 +26,11 @@ type Props = {
 };
 
 /** The shared page frame: head, top bar, menu, sponsors and footer. */
-export default async function Frontend({ title, children, flash: footerFlash = {}, scripts }: Props) {
-  const [locale, site, sponsors, requestHeaders, admin] = await Promise.all([getLocale(), getSite(), activeSponsors(), headers(), currentAdmin()]);
+export default async function Frontend({ locale, title, children, flash: footerFlash = {}, scripts }: Props) {
+  const [site, sponsors, requestHeaders, admin] = await Promise.all([getSite(), activeSponsors(), headers(), currentAdmin()]);
   const t = translator(locale);
 
+  // Cached pages have no request: their visits are reported by visit.js, and nobody is signed in there.
   const path = requestHeaders.get(PATH_HEADER);
   const ip = clientIp(requestHeaders);
   const agent = requestHeaders.get('user-agent') ?? '';
@@ -43,8 +46,8 @@ export default async function Frontend({ title, children, flash: footerFlash = {
   const showJoin = shown('show_join');
   const socialLinks = readSocialLinks(site);
   const siteTitle = siteName(site, locale);
-  const logoUrl = url(site.value('logo_path', DEFAULT_LOGO).trim());
-  const whiteLogoUrl = url(site.value('white_logo_path', DEFAULT_WHITE_LOGO).trim());
+  const logoUrl = picture(url(site.value('logo_path', DEFAULT_LOGO).trim()), 640);
+  const whiteLogoUrl = picture(url(site.value('white_logo_path', DEFAULT_WHITE_LOGO).trim()), 640);
   const faviconUrl = url(site.value('favicon_path', 'favicon.ico').trim());
   const { fontsUrl, style } = theme(site);
 
@@ -145,7 +148,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
                         <div className="sponsor-logo-item">
                           <a href={sponsor.website_url ? sponsor.website_url : '#'} className="d-flex align-items-center justify-content-center h-100 text-decoration-none" target={sponsor.website_url ? '_blank' : undefined} rel={sponsor.website_url ? 'noopener' : undefined}>
                             <div className="p-0 h-100 d-flex align-items-center justify-content-center sponsor-logo-card">
-                              <img src={url(sponsor.logo_path)} alt={sponsor.name ?? ''} className="img-fluid w-100 sponsor-logo-image" />
+                              <img src={picture(url(sponsor.logo_path), 640)} loading="lazy" alt={sponsor.name ?? ''} className="img-fluid w-100 sponsor-logo-image" />
                             </div>
                           </a>
                         </div>
@@ -158,7 +161,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
                       <div className="col-6 col-md-4 col-lg-2">
                         <a href={sponsor.website_url ? sponsor.website_url : '#'} className="d-block h-100 text-decoration-none" target={sponsor.website_url ? '_blank' : undefined} rel={sponsor.website_url ? 'noopener' : undefined}>
                           <div className="p-0 h-100 d-flex align-items-center justify-content-center sponsor-logo-card">
-                            <img src={url(sponsor.logo_path)} alt={sponsor.name ?? ''} className="img-fluid w-100 sponsor-logo-image" />
+                            <img src={picture(url(sponsor.logo_path), 640)} loading="lazy" alt={sponsor.name ?? ''} className="img-fluid w-100 sponsor-logo-image" />
                           </div>
                         </a>
                       </div>
@@ -192,7 +195,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
             </>) : null}
             <div className="row gy-4">
               <div className="col-lg-4 col-md-6">
-                <img src={whiteLogoUrl} alt={siteTitle} style={{ height: "60px" }} className="mb-3" />
+                <img src={whiteLogoUrl} loading="lazy" alt={siteTitle} style={{ height: "60px" }} className="mb-3" />
                 <p className="text-secondary pe-md-4">{site.value('tagline', t('tagline'))}</p>
                 <div className="d-flex gap-3 mt-4">
                   {socialLinks.facebook ? (<a href={socialLinks.facebook} target="_blank" rel="noopener" className="btn btn-outline-light btn-sm rounded-circle"><i className="bi bi-facebook"></i></a>) : null}{" "}
@@ -231,6 +234,7 @@ export default async function Frontend({ title, children, flash: footerFlash = {
         <script src="/assets/js/main.js" />
         <script src="/assets/js/page-ready.js" />
         {scripts}
+        {path ? null : <script src="/assets/js/visit.js" />}
         {/* Speed measurements only exist on Vercel; elsewhere the script would be missing. */}
         {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>
@@ -247,7 +251,7 @@ function theme(site: Site) {
     .replace(/^url\((.*)\)$/i, '$1')
     .replace(/^[\s"']+|[\s"']+$/g, '')
     .replaceAll('\\/', '/');
-  const heroUrl = hero || defaultHero(primaryColor(site));
+  const heroUrl = picture(hero, 1920) || defaultHero(primaryColor(site));
   return {
     fontsUrl: `https://fonts.googleapis.com/css2?family=${fontFamily.replaceAll(' ', '+')}:${weights}&family=IBM+Plex+Sans+Arabic:${weights}&family=Poppins:${weights}&display=swap`,
     style: {

@@ -1,16 +1,17 @@
 import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
+import { pictureSizes } from '@/lib/pictures';
 import { listProjects } from '@/lib/public-data';
 import { stripTags, upload, wordLimiter } from '@/lib/text';
 
-export default async function ProjectsPage() {
-  const locale = await getLocale();
+export default async function ProjectsPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const projects = await listProjects(locale);
 
   return (
-    <Frontend title={t('projects')} scripts={<script src="/assets/js/project-filter.js" />}>
+    <Frontend locale={locale} title={t('projects')} scripts={<script src="/assets/js/project-filter.js" />}>
       <div id="projects-header" className="landing-page-hero">
         <div className="container py-5 text-center position-relative" style={{ zIndex: 2 }}>
           <h1 className="display-4 fw-bold mb-3">{t('projects')}</h1>
@@ -42,7 +43,7 @@ export default async function ProjectsPage() {
               <div className="col-lg-4 col-md-6 project-item" data-status={p.status}>
                 <div className="grid-card hover-lift h-100 border-0 shadow-sm overflow-hidden bg-white">
                   <div className="img-aspect-ratio position-relative">
-                    <img src={upload('projects', p.image)} className="skeleton w-100 h-100 object-fit-cover" alt={p.title ?? ''} data-fallback="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop" />
+                    <img {...pictureSizes(upload('projects', p.image), 1200, '(min-width: 992px) 440px, (min-width: 768px) 50vw, 100vw')} className="skeleton w-100 h-100 object-fit-cover" alt={p.title ?? ''} data-fallback="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop" />
                     <div className="position-absolute top-0 start-0 m-3">
                       <span className="badge glass-badge rounded-pill px-3 py-2 shadow-sm">
                         {` ${t(p.status || 'ongoing')} `}

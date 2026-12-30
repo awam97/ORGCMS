@@ -2,11 +2,12 @@ import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
+import { picture, pictureSizes } from '@/lib/pictures';
 import { findNews, recentNews } from '@/lib/public-data';
 import { richText, shortDate, upload } from '@/lib/text';
 
-export default async function NewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const locale = await getLocale();
+export default async function NewsDetailPage({ params }: { params: Promise<{ locale?: string; slug: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const slug = decodeURIComponent((await params).slug);
   const post = await findNews(locale, slug);
@@ -14,7 +15,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
   const recent = await recentNews(locale, slug);
 
   return (
-    <Frontend title={`${post.title ?? ''} - ${t('news')}`}>
+    <Frontend locale={locale} title={`${post.title ?? ''} - ${t('news')}`}>
       <div className="container py-5">
         <nav aria-label="breadcrumb" className="mb-4">
           <ol className="breadcrumb">
@@ -27,7 +28,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
           <div className="col-lg-8">
             <article>
               <div className="news-detail-header shadow-lg">
-                <img src={upload('news', post.image)} alt={post.title ?? ''} data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=1200&auto=format&fit=crop" />
+                <img {...pictureSizes(upload('news', post.image), 1920, 'max(100vw, 750px)')} fetchPriority="high" alt={post.title ?? ''} data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=1200&auto=format&fit=crop" />
                 <div className="news-detail-overlay">
                   <div className="news-date-badge bg-primary text-white">
                     {shortDate(post.created_at)}
@@ -59,7 +60,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
                   {recent.length > 0 ? (<>
                     {recent.map((rn, i1) => (<Fragment key={i1}>
                       <div className="recent-post-item">
-                        <img src={upload('news', rn.image)} alt={rn.title ?? ''} className="recent-post-img" data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=200&auto=format&fit=crop" />
+                        <img src={picture(upload('news', rn.image), 256)} loading="lazy" alt={rn.title ?? ''} className="recent-post-img" data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=200&auto=format&fit=crop" />
                         <div>
                           <h6 className="recent-post-title">
                             <a href={`/news/${encodeURIComponent(rn.slug)}`} className="text-dark text-decoration-none hover-primary">

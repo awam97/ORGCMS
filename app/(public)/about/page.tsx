@@ -1,12 +1,13 @@
 import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
+import { picture } from '@/lib/pictures';
 import { listTeam } from '@/lib/public-data';
 import { getSite, siteName, withName } from '@/lib/site';
 import { Lines, upload } from '@/lib/text';
 
-export default async function AboutPage() {
-  const locale = await getLocale();
+export default async function AboutPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const site = await getSite();
   const team = await listTeam(locale);
@@ -22,7 +23,7 @@ export default async function AboutPage() {
   const coreValuesText = t('core_values_desc');
 
   return (
-    <Frontend title={aboutTitle}>
+    <Frontend locale={locale} title={aboutTitle}>
       <div id="about-header" className="landing-page-hero">
         <div className="container py-5 text-center position-relative" style={{ zIndex: 2 }}>
           <h1 className="display-4 fw-bold mb-3">{aboutTitle}</h1>
@@ -59,7 +60,7 @@ export default async function AboutPage() {
               </div>
             </div>
             <div className="col-lg-6 position-relative">
-              <img src={aboutStoryImage} className="img-fluid rounded-4 shadow-lg" alt={t('our_story')} />
+              <img src={picture(aboutStoryImage, 1200)} className="img-fluid rounded-4 shadow-lg" alt={t('our_story')} />
               <div className="position-absolute bottom-0 start-0 bg-primary text-white p-4 rounded-4 m-4 d-none d-md-block shadow-lg">
                 <h4 className="fw-bold mb-0">{t('years_experience').replace('{years}', years)}</h4>
                 <small>{t('community_development')}</small>
@@ -126,7 +127,7 @@ export default async function AboutPage() {
                 <div className="col-lg-3 col-sm-6">
                   <div className="team-member-card h-100 text-center p-4">
                     <div className="position-relative d-inline-block overflow-hidden rounded-circle mb-3" style={{ width: "200px", height: "200px" }}>
-                      <img src={upload('team', member.image)} className="w-100 h-100 object-fit-cover transition-all grayscale-hover" alt={member.name ?? ''} data-fallback={`https://ui-avatars.com/api/?name=${encodeURIComponent(member.name ?? '')}&background=random`} />
+                      <img src={picture(upload('team', member.image), 640)} loading="lazy" className="w-100 h-100 object-fit-cover transition-all grayscale-hover" alt={member.name ?? ''} data-fallback={`https://ui-avatars.com/api/?name=${encodeURIComponent(member.name ?? '')}&background=random`} />
                     </div>
                     <h5 className="fw-bold mb-1">{member.name}</h5>
                     <p className="text-primary small mb-3">{member.position}</p>

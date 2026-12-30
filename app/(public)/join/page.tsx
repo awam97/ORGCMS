@@ -2,14 +2,14 @@ import Frontend from '@/components/site/Frontend';
 import { readFlash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
 
-export default async function JoinPage() {
-  const locale = await getLocale();
+export default async function JoinPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const flash = await readFlash();
   const old = flash.old ?? {};
 
   return (
-    <Frontend title={t('join')} flash={flash}>
+    <Frontend locale={locale} title={t('join')} flash={flash}>
       <div className="page-header py-5 mb-5 position-relative overflow-hidden bg-main-gradient text-white">
         <div className="container py-5 text-center position-relative" style={{ zIndex: 2 }}>
           <h1 className="display-4 fw-bold mb-3">{t('join_title')}</h1>

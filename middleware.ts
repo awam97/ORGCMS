@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cachedAddress, isCachedPage, isInternalAddress } from '@/lib/cached-pages';
 import { FLASH_COOKIE, FLASH_HEADER } from '@/lib/flash';
+import { LOCALE_COOKIE, chosenLocale } from '@/lib/i18n';
 import { PATH_HEADER } from '@/lib/request';
 import { SESSION_COOKIE, verifyToken } from '@/lib/session';
 
@@ -24,6 +26,11 @@ export async function middleware(request: NextRequest) {
 
   if (request.method === 'POST' && FORM_HANDLERS[pathname]) {
     return NextResponse.rewrite(new URL(FORM_HANDLERS[pathname], request.url));
+  }
+
+  if (isInternalAddress(pathname)) return NextResponse.rewrite(new URL('/missing/page', request.url));
+  if ((request.method === 'GET' || request.method === 'HEAD') && isCachedPage(pathname) && !request.cookies.has(SESSION_COOKIE) && !request.cookies.has(FLASH_COOKIE)) {
+    return NextResponse.rewrite(new URL(cachedAddress(chosenLocale(request.cookies.get(LOCALE_COOKIE)?.value), pathname), request.url));
   }
 
   const headers = new Headers(request.headers);

@@ -51,6 +51,12 @@ To add a website:
 2. Create a Vercel project from this repository, with a Blob store and the variables of `.env.example` in Production only.
 3. Deploy it: the build creates the tables. Then load the organization's content, or fill in Settings.
 
+## Cached pages
+
+Visitors get the public pages from a cache, one copy per language (`app/(cached)`, chosen by `middleware.ts`), so they open without waiting for the database. Every change in the control panel clears the cache at once; changes made straight in the database show up within an hour. Signed-in administrators, and visitors with a form message, always get the live page. A page in `app/(public)` may therefore not show anything about one visitor unless it comes from the form message. New public pages also need a file in `app/(cached)/cached/[locale]` and an entry in `lib/cached-pages.ts`.
+
+Uploaded pictures go through `lib/pictures.ts`, which asks Vercel for a small WebP copy.
+
 ## Database
 
 Copy `.env.example` to `.env.local`, set `DATABASE_URL`, then run `npm run db:migrate`. It runs the files in `database/` that this database has not had yet, in order, and notes them in the `schema_migrations` table. Put every later change to the tables in a new numbered file, and that is all: on Vercel, every production build runs the command on its own project's database, and a failed file stops that release. Preview builds never change a database. The previous version keeps serving during the build, so a change must also work with the previous code: add first, and remove only in a later release. The website shows an empty state when the database is not configured.

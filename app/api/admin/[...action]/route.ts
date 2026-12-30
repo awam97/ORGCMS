@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import type { NextRequest } from 'next/server';
 import { actions, type Context } from '@/lib/admin/actions';
 import { auditor } from '@/lib/admin/audit';
@@ -23,5 +24,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const action = Object.hasOwn(actions, name) ? actions[name] : undefined;
   if (!action || action.takesId !== (id !== null)) return new Response('Not found', { status: 404 });
   const context: Context = { request, admin, ajax, form: await readForm(request), id: id ?? 0, audit: auditor(request, admin) };
-  return action.run(context);
+  const response = await action.run(context);
+  // Visitors read the public pages from a cache: make them again with what was just changed.
+  revalidatePath('/', 'layout');
+  return response;
 }

@@ -9,8 +9,12 @@ export const LOCALE_COOKIE = 'orgcms_locale';
 const messages: Record<Locale, Record<string, string>> = { ar, en };
 
 /** Arabic is the default until the visitor picks a language, as in the original site. */
-export async function getLocale(): Promise<Locale> {
-  return (await cookies()).get(LOCALE_COOKIE)?.value === 'en' ? 'en' : 'ar';
+export const chosenLocale = (cookie: string | undefined): Locale => (cookie === 'en' ? 'en' : 'ar');
+
+/** The visitor's language. Cached pages have no visitor: their language is part of their address. */
+export async function getLocale(params?: Promise<{ locale?: string }>): Promise<Locale> {
+  const fixed = (await params)?.locale;
+  return chosenLocale(fixed ?? (await cookies()).get(LOCALE_COOKIE)?.value);
 }
 
 /** Texts missing in Arabic appear in English, as in the original. */
