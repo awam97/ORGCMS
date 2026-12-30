@@ -1,26 +1,25 @@
 import { Fragment } from 'react';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Frontend from '@/components/site/Frontend';
 import { eventPath, googleCalendarUrl, hasStarted, icsPath } from '@/lib/event-calendar';
 import { readFlash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
+import { pictureSizes, siteHost } from '@/lib/pictures';
 import { activeCities, findEvent } from '@/lib/public-data';
 import { inlineJson, longDateTime, richText, upload } from '@/lib/text';
 
-export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const locale = await getLocale();
+export default async function EventDetailPage({ params }: { params: Promise<{ locale?: string; id: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const event = await findEvent(locale, decodeURIComponent((await params).id));
   if (!event) notFound();
-  const [cities, flash, requestHeaders] = await Promise.all([activeCities(), readFlash(), headers()]);
+  const [cities, flash] = await Promise.all([activeCities(), readFlash()]);
   const old = flash.old ?? {};
   const open = !hasStarted(event);
-  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
   const labels = { loading: t('loading'), success: t('enrollment_success'), failed: t('enrollment_failed'), close: t('close') };
 
   return (
-    <Frontend title={`${event.title ?? ''} - ${t('events')}`} scripts={<>
+    <Frontend locale={locale} title={`${event.title ?? ''} - ${t('events')}`} scripts={<>
       <script id="event-enroll-data" type="application/json" dangerouslySetInnerHTML={{ __html: inlineJson({ labels, open: Boolean(flash.success || flash.error) }) }} />
       <script src="/assets/js/event-enroll.js" />
     </>}>
@@ -35,7 +34,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
         <div className="row g-5">
           <div className="col-lg-8">
             <div className="project-detail-header shadow-lg">
-              <img src={upload('events', event.image)} alt={event.title ?? ''} className="project-detail-img" data-fallback="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&auto=format&fit=crop" />
+              <img {...pictureSizes(upload('events', event.image), 1920, 'max(100vw, 750px)')} fetchPriority="high" alt={event.title ?? ''} className="project-detail-img" data-fallback="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&auto=format&fit=crop" />
             </div>
             <div className="project-content card border-0 shadow-sm p-4 p-md-5 rounded-4 mb-5">
               <h1 className="fw-bold mb-4 text-primary">{event.title}</h1>
@@ -84,7 +83,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                 <div className="d-flex justify-content-center gap-2">
                   <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary btn-sm rounded-pill w-100">{" "}
                     <i className="bi bi-google me-1"></i>{" "}Google{" "}</a>{" "}
-                  <a href={`webcal://${host}${icsPath(event)}`} className="btn btn-outline-primary btn-sm rounded-pill w-100">{" "}
+                  <a href={`webcal://${siteHost()}${icsPath(event)}`} className="btn btn-outline-primary btn-sm rounded-pill w-100">{" "}
                     <i className="bi bi-apple me-1"></i>{" "}Apple{" "}</a>
                 </div>
               </div>

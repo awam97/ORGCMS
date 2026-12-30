@@ -83,7 +83,7 @@ export function inlineJson(value: unknown): string {
 }
 
 /** Runs before the page's images load, so a missing picture always gets its stand-in. */
-export const IMAGE_FALLBACK = `(function(){var done=new WeakSet();document.addEventListener('error',function(event){var image=event.target;if(image instanceof HTMLImageElement&&image.dataset.fallback&&!done.has(image)){done.add(image);image.src=image.dataset.fallback;}},true);})();`;
+export const IMAGE_FALLBACK = `(function(){var done=new WeakSet();document.addEventListener('error',function(event){var image=event.target;if(image instanceof HTMLImageElement&&image.dataset.fallback&&!done.has(image)){done.add(image);image.removeAttribute('srcset');image.src=image.dataset.fallback;}},true);})();`;
 
 /** "#0d6efd" as "13, 110, 253". */
 export function hexToRgb(hex: string): string {

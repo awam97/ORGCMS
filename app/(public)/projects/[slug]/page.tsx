@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import Frontend from '@/components/site/Frontend';
 import { readFlash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
+import { picture, pictureSizes } from '@/lib/pictures';
 import { activeCities, findProject, projectSponsors } from '@/lib/public-data';
 import { richText, shortDate, upload, url } from '@/lib/text';
 
-export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const locale = await getLocale();
+export default async function ProjectDetailPage({ params }: { params: Promise<{ locale?: string; slug: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const project = await findProject(locale, decodeURIComponent((await params).slug));
   if (!project) notFound();
@@ -15,7 +16,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const old = flash.old ?? {};
 
   return (
-    <Frontend title={`${project.title ?? ''} - ${t('projects')}`} flash={flash}>
+    <Frontend locale={locale} title={`${project.title ?? ''} - ${t('projects')}`} flash={flash}>
       <div className="container py-5">
         <nav aria-label="breadcrumb" className="mb-4">
           <ol className="breadcrumb">
@@ -25,7 +26,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </ol>
         </nav>
         <div className="project-detail-header shadow-lg">
-          <img src={upload('projects', project.image)} alt={project.title ?? ''} className="project-detail-img" data-fallback="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop" />
+          <img {...pictureSizes(upload('projects', project.image), 1920, 'max(100vw, 750px)')} fetchPriority="high" alt={project.title ?? ''} className="project-detail-img" data-fallback="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop" />
         </div>
         <div className="row g-5">
           <div className="col-lg-8">
@@ -52,10 +53,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                           <div className="h-100 border rounded-4 p-3 d-flex align-items-center justify-content-center bg-white shadow-sm">
                             {sponsor.website_url ? (<>
                               <a href={sponsor.website_url} target="_blank" rel="noopener" className="d-flex align-items-center justify-content-center">{" "}
-                                <img src={url(sponsor.logo_path)} alt={sponsor.name ?? ''} className="img-fluid" style={{ maxHeight: "70px", objectFit: "contain" }} />{" "}
+                                <img src={picture(url(sponsor.logo_path), 640)} loading="lazy" alt={sponsor.name ?? ''} className="img-fluid" style={{ maxHeight: "70px", objectFit: "contain" }} />{" "}
                               </a>{" "}
                             </>) : (<>{" "}
-                              <img src={url(sponsor.logo_path)} alt={sponsor.name ?? ''} className="img-fluid" style={{ maxHeight: "70px", objectFit: "contain" }} />
+                              <img src={picture(url(sponsor.logo_path), 640)} loading="lazy" alt={sponsor.name ?? ''} className="img-fluid" style={{ maxHeight: "70px", objectFit: "contain" }} />
                             </>)}
                           </div>
                         </div>

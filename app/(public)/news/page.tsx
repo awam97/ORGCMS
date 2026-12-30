@@ -1,16 +1,17 @@
 import { Fragment } from 'react';
 import Frontend from '@/components/site/Frontend';
 import { getLocale, translator } from '@/lib/i18n';
+import { pictureSizes } from '@/lib/pictures';
 import { listNews } from '@/lib/public-data';
 import { shortDate, stripTags, upload, wordLimiter } from '@/lib/text';
 
-export default async function NewsPage() {
-  const locale = await getLocale();
+export default async function NewsPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const news = await listNews(locale);
 
   return (
-    <Frontend title={t('news')}>
+    <Frontend locale={locale} title={t('news')}>
       <div id="news-header" className="landing-page-hero">
         <div className="container py-5 text-center position-relative" style={{ zIndex: 2 }}>
           <h1 className="display-4 fw-bold mb-3">{t('news')}</h1>
@@ -29,7 +30,7 @@ export default async function NewsPage() {
               <div className="col-lg-4 col-md-6">
                 <article className="grid-card hover-lift h-100 bg-white border-0 shadow-sm overflow-hidden">
                   <div className="img-aspect-ratio position-relative">
-                    <img src={upload('news', post.image)} className="skeleton w-100 h-100 object-fit-cover" alt={post.title ?? ''} data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=800&auto=format&fit=crop" />
+                    <img {...pictureSizes(upload('news', post.image), 1200, '(min-width: 992px) 440px, (min-width: 768px) 50vw, 100vw')} className="skeleton w-100 h-100 object-fit-cover" alt={post.title ?? ''} data-fallback="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=800&auto=format&fit=crop" />
                     <div className="position-absolute bottom-0 start-0 m-3">
                       <div className="glass-badge px-3 py-1 rounded-pill small shadow-sm">
                         <i className="bi bi-calendar3 me-1"></i>

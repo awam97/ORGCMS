@@ -3,15 +3,15 @@ import { readFlash } from '@/lib/flash';
 import { getLocale, translator } from '@/lib/i18n';
 import { getSite } from '@/lib/site';
 
-export default async function ContactPage() {
-  const locale = await getLocale();
+export default async function ContactPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = await getLocale(params);
   const t = translator(locale);
   const flash = await readFlash();
   const old = flash.old ?? {};
   const site = await getSite();
 
   return (
-    <Frontend title={t('contact')} flash={flash}>
+    <Frontend locale={locale} title={t('contact')} flash={flash}>
       <div id="contact-header" className="landing-page-hero">
         <div className="container py-5 text-center position-relative" style={{ zIndex: 2 }}>
           <h1 className="display-4 fw-bold mb-3">{t('contact_us')}</h1>
